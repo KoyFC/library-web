@@ -3,6 +3,8 @@ import { inject, Service } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '#environment';
 import { toApiError } from '#contexts/shared/infrastructure/to-api-error';
+import { CreateUserDTO } from '#contexts/users/domain/dtos/create-user.dto';
+import { PublicUserDTO } from '#contexts/users/domain/dtos/public-user.dto';
 import { CredentialsDTO } from '#contexts/auth/domain/dtos/credentials.dto';
 import { SessionDTO } from '#contexts/auth/domain/dtos/session.dto';
 import { AuthRepository } from './auth.repository.contract';
@@ -11,6 +13,10 @@ import { AuthRepository } from './auth.repository.contract';
 export class AuthHttpRepository extends AuthRepository {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/auth`;
+
+  override register(user: CreateUserDTO): Promise<PublicUserDTO> {
+    return this.send(this.http.post<PublicUserDTO>(`${this.url}/register`, user));
+  }
 
   override login(credentials: CredentialsDTO): Promise<SessionDTO> {
     return this.send(this.http.post<SessionDTO>(`${this.url}/login`, credentials));
