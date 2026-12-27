@@ -10,6 +10,11 @@
   },
   "private": true,
   "packageManager": "npm@11.16.0",
+  "imports": {
+    "#app/*": "./src/app/*.ts",
+    "#contexts/*": "./src/contexts/*.ts",
+    "#environment": "./src/environment.ts"
+  },
   "dependencies": {
     "@angular/common": "^22.2.0",
     "@angular/compiler": "^22.2.0",

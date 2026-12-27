@@ -1,9 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { environment } from '../../../environment';
-import { AuthHttpRepository } from '../infrastructure/auth.http.repository';
-import { AuthRepository } from '../infrastructure/auth.repository.contract';
+import { environment } from '#environment';
+import { AuthHttpRepository } from '#contexts/auth/infrastructure/auth.http.repository';
+import { AuthRepository } from '#contexts/auth/infrastructure/auth.repository.contract';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {

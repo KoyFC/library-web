@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { LoginUseCase } from '../../../../contexts/auth/application/usecases/login.usecase';
-import { Credentials } from '../../../../contexts/auth/domain/entities/credentials.entity';
-import { ApiError } from '../../../../contexts/shared/domain/errors/api.error';
+import { LoginUseCase } from '#contexts/auth/application/usecases/login.usecase';
+import { Credentials } from '#contexts/auth/domain/entities/credentials.entity';
+import { ApiError } from '#contexts/shared/domain/errors/api.error';
 
 @Component({
   imports: [FormField],

@@ -1,7 +1,7 @@
-import { Mapper } from '../../../shared/domain/mappers/mapper.contract';
-import { PublicUserMapper } from '../../../users/domain/mappers/public-user.mapper';
-import { SessionDTO } from '../dtos/session.dto';
-import { Session } from '../entities/session.entity';
+import { Mapper } from '#contexts/shared/domain/mappers/mapper.contract';
+import { PublicUserMapper } from '#contexts/users/domain/mappers/public-user.mapper';
+import { SessionDTO } from '#contexts/auth/domain/dtos/session.dto';
+import { Session } from '#contexts/auth/domain/entities/session.entity';
 
 export class SessionMapper implements Mapper<Session, SessionDTO> {
   private readonly userMapper = new PublicUserMapper();

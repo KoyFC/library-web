@@ -1,6 +1,6 @@
-import { Mapper } from '../../../shared/domain/mappers/mapper.contract';
-import { PublicUserDTO } from '../dtos/public-user.dto';
-import { User } from '../entities/user.entity';
+import { Mapper } from '#contexts/shared/domain/mappers/mapper.contract';
+import { PublicUserDTO } from '#contexts/users/domain/dtos/public-user.dto';
+import { User } from '#contexts/users/domain/entities/user.entity';
 
 export class PublicUserMapper implements Mapper<User, PublicUserDTO> {
   toDTO(entity: User): PublicUserDTO {

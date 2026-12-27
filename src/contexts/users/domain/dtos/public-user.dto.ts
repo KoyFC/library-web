@@ -1,4 +1,4 @@
-import { UserRole } from '../entities/user.entity';
+import { UserRole } from '#contexts/users/domain/entities/user.entity';
 
 export type PublicUserDTO = {
   id: string;

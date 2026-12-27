@@ -1,10 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SessionService } from '../../../../app/services/session/session.service';
-import { environment } from '../../../../environment';
-import { AuthHttpRepository } from '../../infrastructure/auth.http.repository';
-import { AuthRepository } from '../../infrastructure/auth.repository.contract';
+import { SessionService } from '#app/services/session/session.service';
+import { environment } from '#environment';
+import { AuthHttpRepository } from '#contexts/auth/infrastructure/auth.http.repository';
+import { AuthRepository } from '#contexts/auth/infrastructure/auth.repository.contract';
 import { LoginUseCase } from './login.usecase';
 
 describe('LoginUseCase', () => {

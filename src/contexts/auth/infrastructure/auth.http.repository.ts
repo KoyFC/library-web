@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
-import { environment } from '../../../environment';
-import { toApiError } from '../../shared/infrastructure/to-api-error';
-import { CredentialsDTO } from '../domain/dtos/credentials.dto';
-import { SessionDTO } from '../domain/dtos/session.dto';
+import { environment } from '#environment';
+import { toApiError } from '#contexts/shared/infrastructure/to-api-error';
+import { CredentialsDTO } from '#contexts/auth/domain/dtos/credentials.dto';
+import { SessionDTO } from '#contexts/auth/domain/dtos/session.dto';
 import { AuthRepository } from './auth.repository.contract';
 
 @Service()

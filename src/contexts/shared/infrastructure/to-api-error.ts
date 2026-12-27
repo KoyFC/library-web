@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ApiError } from '../domain/errors/api.error';
+import { ApiError } from '#contexts/shared/domain/errors/api.error';
 
 export function toApiError(error: unknown): ApiError {
   if (!(error instanceof HttpErrorResponse)) return new ApiError(0, 'Something went wrong');

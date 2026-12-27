@@ -1,7 +1,10 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { Session } from '../../../contexts/auth/domain/entities/session.entity';
-import { SessionMapper } from '../../../contexts/auth/domain/mappers/session.mapper';
-import { LocalStorageKeys, LocalStorageService } from '../local-storage/local-storage.service';
+import { Session } from '#contexts/auth/domain/entities/session.entity';
+import { SessionMapper } from '#contexts/auth/domain/mappers/session.mapper';
+import {
+  LocalStorageKeys,
+  LocalStorageService,
+} from '#app/services/local-storage/local-storage.service';
 
 @Service()
 export class SessionService {

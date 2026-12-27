@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { SessionService } from '../../services/session/session.service';
+import { SessionService } from '#app/services/session/session.service';
 
 @Component({
   imports: [RouterOutlet, RouterLink],
