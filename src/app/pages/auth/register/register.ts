@@ -1,0 +1,53 @@
+import { Component, inject, signal } from '@angular/core';
+import {
+  email,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+  submit,
+} from '@angular/forms/signals';
+import { Router, RouterLink } from '@angular/router';
+import { RegisterUseCase } from '#contexts/auth/application/usecases/register.usecase';
+import { ApiError } from '#contexts/shared/domain/errors/api.error';
+import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
+
+@Component({
+  imports: [FormField, RouterLink],
+  selector: 'app-register',
+  templateUrl: './register.html',
+})
+export class Register {
+  private readonly router = inject(Router);
+  private readonly registerUseCase = inject(RegisterUseCase);
+
+  private readonly registerModel = signal<CreateUser>({ name: '', email: '', password: '' });
+
+  protected readonly errorMessage = signal('');
+
+  // Same limits as the API
+  protected readonly registerForm = form(this.registerModel, (schema) => {
+    required(schema.name, { message: 'Name is required' });
+    maxLength(schema.name, 100, { message: 'Name is too long' });
+    required(schema.email, { message: 'Email is required' });
+    email(schema.email, { message: 'Enter a valid email' });
+    required(schema.password, { message: 'Password is required' });
+    minLength(schema.password, 8, { message: 'Use at least 8 characters' });
+    maxLength(schema.password, 128, { message: 'Use at most 128 characters' });
+  });
+
+  protected handleRegister(event: Event): void {
+    event.preventDefault();
+
+    submit(this.registerForm, async () => {
+      this.errorMessage.set('');
+      try {
+        const loggedIn = await this.registerUseCase.execute(this.registerModel());
+        await this.router.navigate([loggedIn ? '/' : '/auth/login']);
+      } catch (error) {
+        this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');
+      }
+    });
+  }
+}
