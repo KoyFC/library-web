@@ -1,0 +1,41 @@
+import { Component, inject, signal } from '@angular/core';
+import { email, form, FormField, required, submit } from '@angular/forms/signals';
+import { Router } from '@angular/router';
+import { LoginUseCase } from '../../../../contexts/auth/application/usecases/login.usecase';
+import { Credentials } from '../../../../contexts/auth/domain/entities/credentials.entity';
+import { ApiError } from '../../../../contexts/shared/domain/errors/api.error';
+
+@Component({
+  imports: [FormField],
+  selector: 'app-login',
+  templateUrl: './login.html',
+})
+export class Login {
+  private readonly router = inject(Router);
+  private readonly loginUseCase = inject(LoginUseCase);
+
+  private readonly loginModel = signal<Credentials>({ email: '', password: '' });
+
+  protected readonly errorMessage = signal('');
+
+  protected readonly loginForm = form(this.loginModel, (schema) => {
+    required(schema.email, { message: 'Email is required' });
+    email(schema.email, { message: 'Enter a valid email' });
+    required(schema.password, { message: 'Password is required' });
+  });
+
+  protected handleLogin(event: Event): void {
+    event.preventDefault();
+
+    // Marks every field as touched and only runs if the form is valid
+    submit(this.loginForm, async () => {
+      this.errorMessage.set('');
+      try {
+        await this.loginUseCase.execute(this.loginModel());
+        await this.router.navigate(['/']);
+      } catch (error) {
+        this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');
+      }
+    });
+  }
+}
