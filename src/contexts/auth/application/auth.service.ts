@@ -17,16 +17,14 @@ export class AuthService {
   private readonly createUserMapper = new CreateUserMapper();
   private readonly userMapper = new PublicUserMapper();
 
-  register(user: CreateUser): Promise<User> {
-    return this.repository
-      .register(this.createUserMapper.toDTO(user))
-      .then((dto) => this.userMapper.toEntity(dto));
+  async register(user: CreateUser): Promise<User> {
+    const dto = await this.repository.register(this.createUserMapper.toDTO(user));
+    return this.userMapper.toEntity(dto);
   }
 
-  login(credentials: Credentials): Promise<Session> {
-    return this.repository
-      .login(this.credentialsMapper.toDTO(credentials))
-      .then((dto) => this.sessionMapper.toEntity(dto));
+  async login(credentials: Credentials): Promise<Session> {
+    const dto = await this.repository.login(this.credentialsMapper.toDTO(credentials));
+    return this.sessionMapper.toEntity(dto);
   }
 
   logout(refreshToken: string): Promise<void> {
