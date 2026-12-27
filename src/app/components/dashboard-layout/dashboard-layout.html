@@ -3,6 +3,7 @@
   <span class="spacer"></span>
   @if (session.user(); as user) {
     <span>{{ user.name }}</span>
+    <button type="button" (click)="handleLogout()">Log out</button>
   } @else {
     <a routerLink="/auth/login">Log in</a>
   }
