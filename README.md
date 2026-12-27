@@ -1,59 +1,51 @@
-# LibraryWeb
+# library-web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+Angular frontend for [library-api](https://github.com/KoyFC/library-api), a library that lends books and videogames
 
-## Development server
+## Run it
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+1. Start the API on `http://localhost:3000`. Its `CORS_ORIGINS` must include `http://localhost:4200`
+2. Then:
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open `http://localhost:4200`
 
-```bash
-ng generate --help
-```
+## API URL
 
-## Building
+Set `apiUrl` in `src/environment.ts`. Change it before deploying
 
-To build the project run:
+## Scripts
 
-```bash
-ng build
-```
+- `npm start`: development server
+- `npm test`: unit tests with Vitest
+- `npm run build`: production build in `dist/`
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Structure
 
-## Running unit tests
+- `src/contexts/`: one folder per topic, with `application` (use cases and services), `domain` (entities, DTOs, mappers) and `infrastructure` (repositories)
+- `src/app/`: pages, components, routes, guards and services
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Import aliases
 
-```bash
-ng test
-```
+`#app/*`, `#contexts/*` and `#environment` are defined in `imports` in `package.json`. Use them for imports from another folder, and `./` for files next to each other
 
-## Running end-to-end tests
+## Done
 
-For end-to-end (e2e) testing, run:
+- Register, log in and log out
 
-```bash
-ng e2e
-```
+## Next steps
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+1. **Keep the session alive**: interceptor for the access token, renew it with `/auth/refresh` when it expires (15 minutes), one renewal at a time across tabs (`navigator.locks`), and load the user from `/users/me`
+2. **Errors and forms**: errors interceptor, toasts and a reusable `TextInput`, as in the class project
+3. **Catalog**: list with search, type and availability filters, only for logged-in users
+4. **Borrowing**: item page, borrow, my loans and return
+5. **Admin**: create, edit, hide, restore and delete items
+6. **Admin**: every loan, with filters
+7. **Admin**: list, create and edit users
+8. **Deployment**: choose a host, set the API URL, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Missing in the API: deleting users, editing your own profile and paginated lists
