@@ -16,6 +16,10 @@ export class AuthHttpRepository extends AuthRepository {
     return this.send(this.http.post<SessionDTO>(`${this.url}/login`, credentials));
   }
 
+  override logout(refreshToken: string): Promise<void> {
+    return this.send(this.http.post<void>(`${this.url}/logout`, { refresh_token: refreshToken }));
+  }
+
   // Turns the Observable into a Promise, with our own error type
   private async send<T>(request: Observable<T>): Promise<T> {
     try {

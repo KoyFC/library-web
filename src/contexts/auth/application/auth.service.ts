@@ -16,4 +16,8 @@ export class AuthService {
       .login(this.credentialsMapper.toDTO(credentials))
       .then((dto) => this.sessionMapper.toEntity(dto));
   }
+
+  logout(refreshToken: string): Promise<void> {
+    return this.repository.logout(refreshToken);
+  }
 }

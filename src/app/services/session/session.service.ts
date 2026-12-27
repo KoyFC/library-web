@@ -16,6 +16,20 @@ export class SessionService {
   readonly user = computed(() => this.session()?.user);
   readonly isAuthenticated = computed(() => !!this.session());
 
+  constructor() {
+    // Fires when another tab logs in or out
+    window.addEventListener('storage', () => this.session.set(this.read()));
+  }
+
+  getRefreshToken(): string | undefined {
+    return this.session()?.refreshToken;
+  }
+
+  clear(): void {
+    this.storage.removeItem(LocalStorageKeys.SESSION);
+    this.session.set(undefined);
+  }
+
   start(session: Session): void {
     // One key for everything, so other tabs never read half a session
     this.storage.setItem(LocalStorageKeys.SESSION, JSON.stringify(this.mapper.toDTO(session)));
