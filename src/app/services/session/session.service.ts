@@ -1,0 +1,32 @@
+import { computed, inject, Service, signal } from '@angular/core';
+import { Session } from '../../../contexts/auth/domain/entities/session.entity';
+import { SessionMapper } from '../../../contexts/auth/domain/mappers/session.mapper';
+import { LocalStorageKeys, LocalStorageService } from '../local-storage/local-storage.service';
+
+@Service()
+export class SessionService {
+  private readonly storage = inject(LocalStorageService);
+  private readonly mapper = new SessionMapper();
+  // Starts with what was saved, so reloading keeps you logged in
+  private readonly session = signal(this.read());
+
+  readonly user = computed(() => this.session()?.user);
+  readonly isAuthenticated = computed(() => !!this.session());
+
+  start(session: Session): void {
+    // One key for everything, so other tabs never read half a session
+    this.storage.setItem(LocalStorageKeys.SESSION, JSON.stringify(this.mapper.toDTO(session)));
+    this.session.set(session);
+  }
+
+  private read(): Session | undefined {
+    const saved = this.storage.getItem(LocalStorageKeys.SESSION);
+    if (!saved) return undefined;
+
+    try {
+      return this.mapper.toEntity(JSON.parse(saved));
+    } catch {
+      return undefined;
+    }
+  }
+}
