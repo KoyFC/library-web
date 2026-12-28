@@ -26,7 +26,7 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 ## Structure
 
 - `src/contexts/`: one folder per topic, with `application` (use cases and services), `domain` (entities, DTOs, mappers) and `infrastructure` (repositories)
-- `src/app/`: pages, components, routes, guards and services
+- `src/app/`: pages, components, routes, guards, interceptors and services
 
 ## Import aliases
 
@@ -36,6 +36,7 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 
 - Register, log in and log out
 - Keep the session alive: send the access token, renew it when it expires and load the current user
+- Show API errors and successful log ins and sign ups in toasts, and reuse the same `TextInput` in every form
 
 ## Session
 
@@ -45,14 +46,21 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 - Only a 401 from `/auth/refresh` ends the session. A network failure keeps it
 - `navigator.locks` needs HTTPS or `localhost`, so opening the web through a local network IP does not work
 
+## Errors
+
+`errorsInterceptor` shows a toast when a request fails
+
+- It goes before `authInterceptor` in `app.config.ts`, so it only sees errors that renewing the session did not fix
+- Login and register show their errors in the form. Their URLs are in `SILENT_URLS`, together with `/auth/refresh`, whose failure is reported by the original request
+- When the session has expired there is no toast, because the login page already says it
+
 ## Next steps
 
-1. **Errors and forms**: errors interceptor, toasts and a reusable `TextInput`, as in the class project
-2. **Catalog**: list with search, type and availability filters, only for logged-in users
-3. **Borrowing**: item page, borrow, my loans and return
-4. **Admin**: create, edit, hide, restore and delete items
-5. **Admin**: every loan, with filters
-6. **Admin**: list, create and edit users
-7. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
+1. **Catalog**: list with search, type and availability filters, only for logged-in users
+2. **Borrowing**: item page, borrow, my loans and return
+3. **Admin**: create, edit, hide, restore and delete items
+4. **Admin**: every loan, with filters
+5. **Admin**: list, create and edit users
+6. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
 Missing in the API: deleting users, editing your own profile and paginated lists
