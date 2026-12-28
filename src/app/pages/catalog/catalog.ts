@@ -23,6 +23,7 @@ import {
   haveSameFilters,
   matchesFilters,
   readFiltersFromUrl,
+  sortItems,
   toUrlParams,
 } from './catalog-filters';
 
@@ -58,14 +59,28 @@ export class Catalog {
     computation: (items, previous) => items ?? previous?.value,
   });
 
-  protected readonly visibleItems = computed(() =>
-    (this.loadedItems() ?? []).filter((item) => matchesFilters(item, this.urlFilters())),
-  );
+  protected readonly visibleItems = computed(() => {
+    const filters = this.urlFilters();
+    const matchingItems = (this.loadedItems() ?? []).filter((item) =>
+      matchesFilters(item, filters),
+    );
+    return sortItems(matchingItems, filters.sort, filters.order);
+  });
 
   protected readonly typeOptions: readonly SelectOption[] = [
     { value: '', label: 'All types' },
     { value: 'book', label: 'Books' },
     { value: 'game', label: 'Videogames' },
+  ];
+  protected readonly sortOptions: readonly SelectOption[] = [
+    { value: '', label: 'Title' },
+    { value: 'creator', label: 'Author' },
+    { value: 'available', label: 'Available copies' },
+    { value: 'added', label: 'Date added' },
+  ];
+  protected readonly orderOptions: readonly SelectOption[] = [
+    { value: '', label: 'Ascending' },
+    { value: 'desc', label: 'Descending' },
   ];
   protected readonly skeletonCards = [1, 2, 3, 4];
 
@@ -87,7 +102,9 @@ export class Catalog {
   }
 
   protected clearFilters(): void {
-    this.filtersForm().reset(EMPTY_FILTERS);
+    // Clearing the filters keeps the chosen order
+    const { sort, order } = this.urlFilters();
+    this.filtersForm().reset({ ...EMPTY_FILTERS, sort, order });
   }
 
   private saveFiltersInUrl(filters: CatalogFiltersForm): void {
