@@ -56,7 +56,7 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 
 ## Next steps
 
-1. **Catalog**: list with search, type and availability filters, only for logged-in users
+1. **Pagination**: receive the catalog in pages. See below
 2. **Borrowing**: item page, borrow, my loans and return
 3. **Admin**: create, edit, hide, restore and delete items
 4. **Admin**: every loan, with filters
@@ -64,3 +64,11 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 6. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
 Missing in the API: deleting users, editing your own profile and paginated lists
+
+## Pagination
+
+Today the web downloads the whole catalog, then filters and sorts it in the browser. That stops working well with thousands of items
+
+- **API**: add `limit`, `offset` and sorting to `GET /items`, and say whether there are more results
+- **API does the filtering**: the web only has one page, so filtering it would miss results. `search`, `type` and `available` already exist in the API
+- **Web**: the URL and the controls stay the same. Typing needs a delay again, and old requests should be cancelled
