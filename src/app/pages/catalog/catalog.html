@@ -1,1 +1,8 @@
 <h1>Catalog</h1>
+@if (catalogItems.hasValue()) {
+  <ul>
+    @for (item of catalogItems.value(); track item.id) {
+      <li>{{ item.title }}</li>
+    }
+  </ul>
+}
