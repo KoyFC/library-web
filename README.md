@@ -36,7 +36,17 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 
 - Register, log in and log out
 - Keep the session alive: send the access token, renew it when it expires and load the current user
+- Catalog of books and videogames with search, type and availability filters and sorting, only for logged-in users
 - Show API errors and successful log ins and sign ups in toasts, and reuse the same `TextInput` in every form
+
+## Catalog
+
+`/catalog` asks for every visible item once (`GET /items?hidden=false`, also for admins) and filters and sorts it in the browser, so changes show at once
+
+- Filters and order live in the URL, for example `/catalog?search=dune&type=book&sort=creator&order=desc`
+- The search looks at the title and the creator, ignoring case but not accents
+- The list is loaded again when you come back to the tab. If that fails, the last list stays on screen
+- Skeletons only show while there is no list yet
 
 ## Session
 
@@ -53,6 +63,8 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 - It goes before `authInterceptor` in `app.config.ts`, so it only sees errors that renewing the session did not fix
 - Login and register show their errors in the form. Their URLs are in `SILENT_URLS`, together with `/auth/refresh`, whose failure is reported by the original request
 - When the session has expired there is no toast, because the login page already says it
+- An error that is already on screen is not shown twice
+- The catalog also offers to try again when it has nothing to show
 
 ## Next steps
 
