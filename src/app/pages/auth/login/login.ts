@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LoginUseCase } from '#contexts/auth/application/usecases/login.usecase';
 import { Credentials } from '#contexts/auth/domain/entities/credentials.entity';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
@@ -12,11 +12,14 @@ import { ApiError } from '#contexts/shared/domain/errors/api.error';
 })
 export class Login {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly loginUseCase = inject(LoginUseCase);
 
   private readonly loginModel = signal<Credentials>({ email: '', password: '' });
 
-  protected readonly errorMessage = signal('');
+  protected readonly errorMessage = signal(
+    this.route.snapshot.queryParamMap.has('expired') ? 'Your session has expired' : '',
+  );
 
   protected readonly loginForm = form(this.loginModel, (schema) => {
     required(schema.email, { message: 'Email is required' });
