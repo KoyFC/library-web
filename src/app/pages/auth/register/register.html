@@ -2,29 +2,19 @@
   <form novalidate (submit)="handleRegister($event)">
     <h1>Create account</h1>
 
-    <label>
-      Name
-      <input autocomplete="name" [formField]="registerForm.name" />
-    </label>
-    @if (registerForm.name().touched() && registerForm.name().invalid()) {
-      <p class="error">{{ registerForm.name().errors()[0].message }}</p>
-    }
-
-    <label>
-      Email
-      <input type="email" autocomplete="email" [formField]="registerForm.email" />
-    </label>
-    @if (registerForm.email().touched() && registerForm.email().invalid()) {
-      <p class="error">{{ registerForm.email().errors()[0].message }}</p>
-    }
-
-    <label>
-      Password
-      <input type="password" autocomplete="new-password" [formField]="registerForm.password" />
-    </label>
-    @if (registerForm.password().touched() && registerForm.password().invalid()) {
-      <p class="error">{{ registerForm.password().errors()[0].message }}</p>
-    }
+    <app-text-input label="Name" autocomplete="name" [formField]="registerForm.name" />
+    <app-text-input
+      label="Email"
+      type="email"
+      autocomplete="email"
+      [formField]="registerForm.email"
+    />
+    <app-text-input
+      label="Password"
+      type="password"
+      autocomplete="new-password"
+      [formField]="registerForm.password"
+    />
 
     @if (errorMessage()) {
       <p class="error" role="alert">{{ errorMessage() }}</p>

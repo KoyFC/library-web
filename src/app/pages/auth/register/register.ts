@@ -9,13 +9,14 @@ import {
   submit,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { TextInput } from '#app/components/forms/text-input/text-input';
 import { ToastService } from '#app/services/toast/toast.service';
 import { RegisterUseCase } from '#contexts/auth/application/usecases/register.usecase';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
 import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, TextInput],
   selector: 'app-register',
   templateUrl: './register.html',
 })
