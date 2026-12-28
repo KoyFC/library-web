@@ -13,6 +13,7 @@ export class SessionService {
   // Starts with what was saved, so reloading keeps you logged in
   private readonly session = signal(this.read());
 
+  readonly current = this.session.asReadonly();
   readonly user = computed(() => this.session()?.user);
   readonly isAuthenticated = computed(() => !!this.session());
 
