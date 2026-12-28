@@ -1,4 +1,4 @@
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { SessionService } from '#app/services/session/session.service';
 import { UseCase } from '#contexts/shared/application/usecase';
 import { UserService } from '#contexts/users/application/user.service';
@@ -7,10 +7,14 @@ import { UserService } from '#contexts/users/application/user.service';
 export class LoadCurrentUserUseCase extends UseCase<void, void> {
   private readonly userService = inject(UserService);
   private readonly sessionService = inject(SessionService);
+  private readonly isLoadingUser = signal(false);
+
+  readonly loadingUser = this.isLoadingUser.asReadonly();
 
   override async execute(): Promise<void> {
     if (!this.sessionService.isAuthenticated()) return;
 
+    this.isLoadingUser.set(true);
     try {
       const user = await this.userService.getCurrentUser();
       const saved = this.sessionService.reload();
@@ -18,6 +22,8 @@ export class LoadCurrentUserUseCase extends UseCase<void, void> {
       if (saved?.user.id === user.id) this.sessionService.save({ ...saved, user });
     } catch {
       // Keeps showing the saved user
+    } finally {
+      this.isLoadingUser.set(false);
     }
   }
 }

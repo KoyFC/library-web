@@ -2,7 +2,11 @@
   <a routerLink="/">Library</a>
   <span class="spacer"></span>
   @if (session.user(); as user) {
-    <span>{{ user.name }}</span>
+    @if (loadingUser()) {
+      <app-skeleton width="6rem" />
+    } @else {
+      <span>{{ user.name }}</span>
+    }
     <button type="button" (click)="handleLogout()">Log out</button>
   } @else {
     <a routerLink="/auth/login">Log in</a>
