@@ -1,8 +1,26 @@
 <h1>Catalog</h1>
-@if (catalogItems.hasValue()) {
-  <ul>
-    @for (item of catalogItems.value(); track item.id) {
-      <li>{{ item.title }}</li>
+
+@if (catalogItems.isLoading()) {
+  <p class="visually-hidden" role="status">Loading…</p>
+  <ul class="cards" aria-hidden="true">
+    @for (card of skeletonCards; track card) {
+      <li><app-skeleton height="14rem" /></li>
     }
   </ul>
+} @else if (catalogItems.error()) {
+  @if (session.isAuthenticated()) {
+    <p>Could not load the catalog</p>
+    <button type="button" (click)="catalogItems.reload()">Try again</button>
+  } @else {
+    <!-- Logged out in another tab, where the guard does not run again -->
+    <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
+  }
+} @else if (catalogItems.value()?.length) {
+  <ul class="cards">
+    @for (item of catalogItems.value(); track item.id) {
+      <li><app-item-card [item]="item" /></li>
+    }
+  </ul>
+} @else {
+  <p>There are no items yet</p>
 }
