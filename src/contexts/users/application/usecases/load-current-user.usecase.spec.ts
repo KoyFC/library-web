@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { FakeSessionLock } from '#app/services/session-lock/session-lock.fake';
+import { SessionLock } from '#app/services/session-lock/session-lock.service';
 import { SessionService } from '#app/services/session/session.service';
 import { environment } from '#environment';
 import { UserHttpRepository } from '#contexts/users/infrastructure/user.http.repository';
@@ -39,6 +41,7 @@ describe('LoadCurrentUserUseCase', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: SessionLock, useClass: FakeSessionLock },
         { provide: UserRepository, useClass: UserHttpRepository },
       ],
     });

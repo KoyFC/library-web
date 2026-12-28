@@ -22,10 +22,6 @@ export class SessionService {
     window.addEventListener('storage', () => this.session.set(this.read()));
   }
 
-  getRefreshToken(): string | undefined {
-    return this.session()?.refreshToken;
-  }
-
   clear(): void {
     this.storage.removeItem(LocalStorageKeys.SESSION);
     this.session.set(undefined);
