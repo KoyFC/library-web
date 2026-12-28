@@ -49,7 +49,7 @@ export class Register {
         const loggedIn = await this.registerUseCase.execute(this.registerModel());
         // The use case already shows its own toasts when the login fails
         if (loggedIn) this.toastService.showSuccess('Account created successfully');
-        await this.router.navigate([loggedIn ? '/' : '/auth/login']);
+        await this.router.navigate([loggedIn ? '/catalog' : '/auth/login']);
       } catch (error) {
         this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');
       }

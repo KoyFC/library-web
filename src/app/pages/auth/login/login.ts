@@ -39,7 +39,7 @@ export class Login {
       try {
         await this.loginUseCase.execute(this.loginModel());
         this.toastService.showSuccess('Logged in successfully');
-        await this.router.navigate(['/']);
+        await this.router.navigate(['/catalog']);
       } catch (error) {
         this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');
       }
