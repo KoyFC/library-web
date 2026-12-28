@@ -11,6 +11,6 @@ export class LoginUseCase extends UseCase<Credentials, void> {
 
   // Errors are not caught here, so the form can show them
   override async execute(credentials: Credentials): Promise<void> {
-    this.sessionService.start(await this.authService.login(credentials));
+    this.sessionService.save(await this.authService.login(credentials));
   }
 }

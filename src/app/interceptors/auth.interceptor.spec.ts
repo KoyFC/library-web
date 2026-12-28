@@ -11,7 +11,7 @@ describe('authInterceptor', () => {
   let http: HttpTestingController;
 
   const logIn = () =>
-    session.start({
+    session.save({
       token: 'access',
       refreshToken: 'refresh',
       user: {

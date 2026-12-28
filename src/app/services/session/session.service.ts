@@ -31,10 +31,16 @@ export class SessionService {
     this.session.set(undefined);
   }
 
-  start(session: Session): void {
+  save(session: Session): void {
     // One key for everything, so other tabs never read half a session
     this.storage.setItem(LocalStorageKeys.SESSION, JSON.stringify(this.mapper.toDTO(session)));
     this.session.set(session);
+  }
+
+  // Other tabs may have changed it, so read it again
+  reload(): Session | undefined {
+    this.session.set(this.read());
+    return this.session();
   }
 
   private read(): Session | undefined {

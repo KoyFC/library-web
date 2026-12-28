@@ -1,9 +1,17 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { authInterceptor } from '#app/interceptors/auth.interceptor';
 import { AuthHttpRepository } from '#contexts/auth/infrastructure/auth.http.repository';
 import { AuthRepository } from '#contexts/auth/infrastructure/auth.repository.contract';
+import { LoadCurrentUserUseCase } from '#contexts/users/application/usecases/load-current-user.usecase';
+import { UserHttpRepository } from '#contexts/users/infrastructure/user.http.repository';
+import { UserRepository } from '#contexts/users/infrastructure/user.repository.contract';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -12,5 +20,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: AuthRepository, useClass: AuthHttpRepository },
+    { provide: UserRepository, useClass: UserHttpRepository },
+    // Returns nothing, so the page does not wait for the API
+    provideAppInitializer(() => {
+      inject(LoadCurrentUserUseCase).execute();
+    }),
   ],
 };

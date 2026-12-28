@@ -25,7 +25,7 @@ describe('LogoutUseCase', () => {
     useCase = TestBed.inject(LogoutUseCase);
     session = TestBed.inject(SessionService);
     http = TestBed.inject(HttpTestingController);
-    session.start({
+    session.save({
       token: 'access',
       refreshToken: 'refresh',
       user: {
