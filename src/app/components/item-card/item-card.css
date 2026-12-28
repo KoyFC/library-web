@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+.type,
+.creator {
+  color: #555;
+  font-size: 0.875rem;
+}
+
+/* Three lines at most, cut with "…" */
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Pushed to the bottom, so it lines up across cards */
+.availability {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: #1b7a3d;
+}
+
+.unavailable {
+  color: #b00020;
+}

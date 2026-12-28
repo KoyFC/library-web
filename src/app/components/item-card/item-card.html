@@ -1,0 +1,11 @@
+<article>
+  <p class="type">{{ typeLabel() }}</p>
+  <h2>{{ item().title }}</h2>
+  <p class="creator">{{ item().creator }}</p>
+  @if (item().description) {
+    <p class="description">{{ item().description }}</p>
+  }
+  <p class="availability" [class.unavailable]="item().availableCopies === 0">
+    {{ availabilityLabel() }}
+  </p>
+</article>
