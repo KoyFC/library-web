@@ -18,7 +18,11 @@ export class ToastService {
   readonly toasts = this.toastList.asReadonly();
 
   showError(message: string): void {
-    this.showToast('error', message);
+    // Several requests can fail for the same reason
+    const isOnScreen = this.toastList().some(
+      (toast) => toast.type === 'error' && toast.message === message,
+    );
+    if (!isOnScreen) this.showToast('error', message);
   }
 
   showSuccess(message: string): void {
