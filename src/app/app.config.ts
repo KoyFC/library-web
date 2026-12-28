@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { authInterceptor } from '#app/interceptors/auth.interceptor';
+import { errorsInterceptor } from '#app/interceptors/errors.interceptor';
 import { AuthHttpRepository } from '#contexts/auth/infrastructure/auth.http.repository';
 import { AuthRepository } from '#contexts/auth/infrastructure/auth.repository.contract';
 import { LoadCurrentUserUseCase } from '#contexts/users/application/usecases/load-current-user.usecase';
@@ -18,7 +19,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    // The first one sees errors last, after authInterceptor has tried to renew the session
+    provideHttpClient(withInterceptors([errorsInterceptor, authInterceptor])),
     { provide: AuthRepository, useClass: AuthHttpRepository },
     { provide: UserRepository, useClass: UserHttpRepository },
     // Returns nothing, so the page does not wait for the API
