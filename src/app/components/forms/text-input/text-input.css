@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.errors {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  color: #b00020;
+}

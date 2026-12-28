@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TextInput } from '#app/components/forms/text-input/text-input';
 import { LoginUseCase } from '#contexts/auth/application/usecases/login.usecase';
 import { Credentials } from '#contexts/auth/domain/entities/credentials.entity';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, TextInput],
   selector: 'app-login',
   templateUrl: './login.html',
 })
