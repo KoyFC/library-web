@@ -29,6 +29,7 @@ label {
 }
 
 input,
+select,
 button {
   font: inherit;
   padding: 0.5rem;

@@ -1,0 +1,10 @@
+<label>
+  {{ label() }}
+  <select #control (change)="value.set(control.value)" (blur)="touch.emit()">
+    @for (option of options(); track option.value) {
+      <option [value]="option.value" [selected]="option.value === value()">
+        {{ option.label }}
+      </option>
+    }
+  </select>
+</label>
