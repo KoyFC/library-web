@@ -82,8 +82,8 @@ describe('LoadCurrentUserUseCase', () => {
     http.expectOne(url).flush(answer);
     await done;
 
-    expect(session.current()?.token).toBe('new');
-    expect(session.current()?.refreshToken).toBe('refresh-new');
+    expect(session.currentSession()?.token).toBe('new');
+    expect(session.currentSession()?.refreshToken).toBe('refresh-new');
   });
 
   it('does not bring back a session removed while waiting', async () => {
