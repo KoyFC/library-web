@@ -4,9 +4,6 @@ Angular frontend for [library-api](https://github.com/KoyFC/library-api), a libr
 
 ## Run it
 
-1. Start the API on `http://localhost:3000`. Its `CORS_ORIGINS` must include `http://localhost:4200`
-2. Then:
-
 ```bash
 npm install
 npm start
@@ -16,7 +13,9 @@ Open `http://localhost:4200`
 
 ## API URL
 
-Set `apiUrl` in `src/environment.ts`. Change it before deploying
+The web uses the deployed API, `https://koyfc-library-api.vercel.app`, set in `apiUrl` in `src/environment.ts`. **Its data is real**
+
+To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://localhost:4200` to the API's `CORS_ORIGINS`
 
 ## Scripts
 
@@ -46,6 +45,6 @@ Set `apiUrl` in `src/environment.ts`. Change it before deploying
 5. **Admin**: create, edit, hide, restore and delete items
 6. **Admin**: every loan, with filters
 7. **Admin**: list, create and edit users
-8. **Deployment**: choose a host, set the API URL, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
+8. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
 Missing in the API: deleting users, editing your own profile and paginated lists

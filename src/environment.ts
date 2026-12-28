@@ -1,4 +1,4 @@
 export const environment = {
-  // Change it before deploying
-  apiUrl: 'http://localhost:3000',
+  // Real data. For a local API use http://localhost:3000
+  apiUrl: 'https://koyfc-library-api.vercel.app',
 };
