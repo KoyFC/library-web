@@ -11,6 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelectInput, SelectOption } from '#app/components/forms/select-input/select-input';
+import { TextInput } from '#app/components/forms/text-input/text-input';
 import { ItemCard } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { SessionService } from '#app/services/session/session.service';
@@ -26,7 +27,7 @@ import {
 } from './catalog-filters';
 
 @Component({
-  imports: [FormField, ItemCard, RouterLink, SelectInput, Skeleton],
+  imports: [FormField, ItemCard, RouterLink, SelectInput, Skeleton, TextInput],
   selector: 'app-catalog',
   styleUrl: './catalog.css',
   templateUrl: './catalog.html',

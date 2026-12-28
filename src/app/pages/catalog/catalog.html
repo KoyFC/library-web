@@ -1,6 +1,7 @@
 <h1>Catalog</h1>
 
 <div class="filters" role="search">
+  <app-text-input label="Search" type="search" [formField]="filtersForm.search" />
   <app-select-input label="Type" [options]="typeOptions" [formField]="filtersForm.type" />
   <label class="checkbox">
     <input type="checkbox" [formField]="filtersForm.onlyAvailable" />
