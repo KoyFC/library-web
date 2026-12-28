@@ -17,9 +17,9 @@ export class LoadCurrentUserUseCase extends UseCase<void, void> {
     this.isLoadingUser.set(true);
     try {
       const user = await this.userService.getCurrentUser();
-      const saved = this.sessionService.reload();
+      const savedSession = this.sessionService.reload();
       // The session may have changed while waiting
-      if (saved?.user.id === user.id) this.sessionService.save({ ...saved, user });
+      if (savedSession?.user.id === user.id) this.sessionService.save({ ...savedSession, user });
     } catch {
       // Keeps showing the saved user
     } finally {
