@@ -9,6 +9,7 @@ import {
   submit,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { ToastService } from '#app/services/toast/toast.service';
 import { RegisterUseCase } from '#contexts/auth/application/usecases/register.usecase';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
 import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
@@ -21,6 +22,7 @@ import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
 export class Register {
   private readonly router = inject(Router);
   private readonly registerUseCase = inject(RegisterUseCase);
+  private readonly toastService = inject(ToastService);
 
   private readonly registerModel = signal<CreateUser>({ name: '', email: '', password: '' });
 
@@ -44,6 +46,8 @@ export class Register {
       this.errorMessage.set('');
       try {
         const loggedIn = await this.registerUseCase.execute(this.registerModel());
+        // The use case already shows its own toasts when the login fails
+        if (loggedIn) this.toastService.showSuccess('Account created successfully');
         await this.router.navigate([loggedIn ? '/' : '/auth/login']);
       } catch (error) {
         this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');

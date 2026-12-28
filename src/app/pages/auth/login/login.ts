@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TextInput } from '#app/components/forms/text-input/text-input';
+import { ToastService } from '#app/services/toast/toast.service';
 import { LoginUseCase } from '#contexts/auth/application/usecases/login.usecase';
 import { Credentials } from '#contexts/auth/domain/entities/credentials.entity';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
@@ -15,6 +16,7 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly loginUseCase = inject(LoginUseCase);
+  private readonly toastService = inject(ToastService);
 
   private readonly loginModel = signal<Credentials>({ email: '', password: '' });
 
@@ -36,6 +38,7 @@ export class Login {
       this.errorMessage.set('');
       try {
         await this.loginUseCase.execute(this.loginModel());
+        this.toastService.showSuccess('Logged in successfully');
         await this.router.navigate(['/']);
       } catch (error) {
         this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');
