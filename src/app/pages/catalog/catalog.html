@@ -1,26 +1,37 @@
 <h1>Catalog</h1>
 
-@if (catalogItems.isLoading()) {
+<div class="filters" role="search">
+  <app-select-input label="Type" [options]="typeOptions" [formField]="filtersForm.type" />
+  <label class="checkbox">
+    <input type="checkbox" [formField]="filtersForm.onlyAvailable" />
+    Only available
+  </label>
+</div>
+
+@if (!session.isAuthenticated()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
+} @else if (loadedItems(); as items) {
+  @if (visibleItems().length) {
+    <ul class="cards">
+      @for (item of visibleItems(); track item.id) {
+        <li><app-item-card [item]="item" /></li>
+      }
+    </ul>
+  } @else if (items.length) {
+    <p>No items match your search</p>
+    <button type="button" (click)="clearFilters()">Clear filters</button>
+  } @else {
+    <p>There are no items yet</p>
+  }
+} @else if (loading()) {
   <p class="visually-hidden" role="status">Loading…</p>
   <ul class="cards" aria-hidden="true">
     @for (card of skeletonCards; track card) {
       <li><app-skeleton height="14rem" /></li>
     }
   </ul>
-} @else if (catalogItems.error()) {
-  @if (session.isAuthenticated()) {
-    <p>Could not load the catalog</p>
-    <button type="button" (click)="catalogItems.reload()">Try again</button>
-  } @else {
-    <!-- Logged out in another tab, where the guard does not run again -->
-    <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
-  }
-} @else if (catalogItems.value()?.length) {
-  <ul class="cards">
-    @for (item of catalogItems.value(); track item.id) {
-      <li><app-item-card [item]="item" /></li>
-    }
-  </ul>
 } @else {
-  <p>There are no items yet</p>
+  <p>Could not load the catalog</p>
+  <button type="button" (click)="reload()">Try again</button>
 }

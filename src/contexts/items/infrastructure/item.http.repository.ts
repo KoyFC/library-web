@@ -24,10 +24,6 @@ export class ItemHttpRepository extends ItemRepository {
 
 function toQueryParams(filters: ItemFilters): Record<string, string> {
   const params: Record<string, string> = {};
-  if (filters.search) params['search'] = filters.search;
-  if (filters.type) params['type'] = filters.type;
-  // The API ignores available=false
-  if (filters.available) params['available'] = 'true';
   if (filters.hidden !== undefined) params['hidden'] = String(filters.hidden);
   return params;
 }
