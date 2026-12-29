@@ -17,7 +17,7 @@ import { ItemCard } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { SessionService } from '#app/services/session/session.service';
 import { FindCatalogItemsUseCase } from '#contexts/items/application/usecases/find-catalog-items.usecase';
-import { Item } from '#contexts/items/domain/entities/item.entity';
+import { ItemPage } from '#contexts/items/domain/entities/item-page.entity';
 import {
   CatalogFiltersForm,
   EMPTY_FILTERS,
@@ -27,15 +27,19 @@ import {
   matchesFilters,
   PAGE_SIZE,
   readFiltersFromUrl,
+  readPageFromUrl,
   toItemQuery,
   toUrlParams,
 } from './catalog-filters';
 
-// What is on screen, and the filters it was loaded with
-type LoadedCatalog = {
+// What the API is asked for
+type CatalogQuery = {
   filters: CatalogFiltersForm;
-  items: Item[];
+  page: number;
 };
+
+// An answer, and what was asked to get it
+type LoadedCatalog = ItemPage & { query: CatalogQuery };
 
 const MAX_SAVED_CATALOGS = 10;
 
@@ -58,6 +62,12 @@ export class Catalog {
     equal: haveSameFilters,
   });
 
+  private readonly urlPage = computed(() => readPageFromUrl(this.queryParams()));
+  private readonly urlQuery = computed<CatalogQuery>(() => ({
+    filters: this.urlFilters(),
+    page: this.urlPage(),
+  }));
+
   // The form can change it, and it starts again from the URL when the URL changes
   private readonly filtersModel = linkedSignal(() => this.urlFilters());
   protected readonly filtersForm = form(this.filtersModel, (path) => {
@@ -68,34 +78,36 @@ export class Catalog {
   // Last answers, newest first, to preview searches already seen
   private readonly savedCatalogs = signal<LoadedCatalog[]>([]);
 
-  // New filters cancel the current request and start another one
+  // A new query cancels the current request and starts another one
   private readonly catalogRequest = resource({
-    params: () => this.urlFilters(),
-    loader: async ({ params: filters, abortSignal }): Promise<LoadedCatalog> => {
-      const query = toItemQuery(filters);
-      const items = await this.findCatalogItemsUseCase.execute({ query, abortSignal });
-      const catalog = { filters, items };
+    params: () => this.urlQuery(),
+    loader: async ({ params: query, abortSignal }): Promise<LoadedCatalog> => {
+      const itemPage = await this.findCatalogItemsUseCase.execute({
+        query: toItemQuery(query.filters, query.page),
+        abortSignal,
+      });
+      const catalog = { query, ...itemPage };
       this.saveCatalog(catalog);
       return catalog;
     },
   });
   protected readonly loading = this.catalogRequest.isLoading;
 
-  // Keeps the last list while loading, and also if reloading that same list fails
+  // Keeps the last page while loading, and also if reloading that same page fails
   protected readonly shownCatalog = linkedSignal<
-    { filters: CatalogFiltersForm; loaded?: LoadedCatalog; failed: boolean },
+    { query: CatalogQuery; loaded?: LoadedCatalog; failed: boolean },
     LoadedCatalog | undefined
   >({
     source: () => ({
-      filters: this.urlFilters(),
+      query: this.urlQuery(),
       loaded: this.catalogRequest.hasValue() ? this.catalogRequest.value() : undefined,
       failed: this.catalogRequest.status() === 'error',
     }),
-    computation: ({ filters, loaded, failed }, previous) => {
+    computation: ({ query, loaded, failed }, previous) => {
       if (loaded) return loaded;
       const lastCatalog = previous?.value;
-      // An old list under new filters would look like their result
-      if (failed && lastCatalog?.filters !== filters) return undefined;
+      // An old page under a new query would look like its result
+      if (failed && !(lastCatalog && haveSameQuery(lastCatalog.query, query))) return undefined;
       return lastCatalog;
     },
   });
@@ -106,54 +118,99 @@ export class Catalog {
     search: this.filtersForm.search().controlValue(),
   }));
 
-  // The list on screen is not yet the result of what the controls say
+  // New filters are not in the URL yet
+  protected readonly typing = computed(
+    () => !haveSameFilters(this.typedFilters(), this.urlFilters()),
+  );
+
+  // What is going to be on screen. New filters start on the first page
+  protected readonly targetQuery = computed<CatalogQuery>(() => ({
+    filters: this.typedFilters(),
+    page: this.typing() ? 1 : this.urlPage(),
+  }));
+
+  // The page on screen is not yet the one the controls ask for
   protected readonly pending = computed(() => {
     const catalog = this.shownCatalog();
-    return !!catalog && !haveSameFilters(catalog.filters, this.typedFilters());
+    return !!catalog && !haveSameQuery(catalog.query, this.targetQuery());
   });
 
-  // A saved answer with every result of what the controls say
-  private readonly knownCatalog = computed(() => {
+  // What the saved answers already tell about the target page
+  private readonly knownPage = computed<ItemPage | undefined>(() => {
+    const shown = this.shownCatalog();
+    if (!shown) return undefined;
+
+    const target = this.targetQuery();
+    const answers = [...this.savedCatalogs(), shown];
+    const exact = answers.find(({ query }) => haveSameQuery(query, target));
+    if (exact) return exact;
+
+    // One page with every result of wider filters, in the same order, can be filtered here
+    const wider = answers.find(
+      ({ query, items, total }) =>
+        query.page === 1 &&
+        total <= items.length &&
+        query.filters.sort === target.filters.sort &&
+        query.filters.order === target.filters.order &&
+        isNarrowerThan(target.filters, query.filters),
+    );
+    if (!wider) return undefined;
+
+    const matches = wider.items.filter((item) => matchesFilters(item, target.filters));
+    const first = (target.page - 1) * PAGE_SIZE;
+    return { items: matches.slice(first, first + PAGE_SIZE), total: matches.length };
+  });
+
+  // The same items in another order or page
+  private readonly sameResults = computed(() => {
+    const catalog = this.shownCatalog();
     const typed = this.typedFilters();
-    const saved = this.savedCatalogs();
     return (
-      saved.find(({ filters }) => haveSameFilters(filters, typed)) ??
-      // A wider one also works, but only if it has the same order
-      saved.find(
-        ({ filters }) =>
-          filters.sort === typed.sort &&
-          filters.order === typed.order &&
-          isNarrowerThan(typed, filters),
-      )
+      !!catalog &&
+      isNarrowerThan(typed, catalog.query.filters) &&
+      isNarrowerThan(catalog.query.filters, typed)
     );
   });
 
-  // While waiting for the API, the best list we have is filtered here
+  // While waiting for the API, the best we have
   protected readonly visibleItems = computed(() => {
     const shownItems = this.shownCatalog()?.items ?? [];
     if (!this.pending()) return shownItems;
-    const items = this.knownCatalog()?.items ?? shownItems;
-    return items.filter((item) => matchesFilters(item, this.typedFilters()));
+    const knownPage = this.knownPage();
+    if (knownPage) return knownPage.items;
+    // Another order or page can not be previewed
+    if (this.sameResults()) return shownItems;
+    return shownItems.filter((item) => matchesFilters(item, this.typedFilters()));
   });
 
-  // Wider filters can bring items that are not on screen
+  // Items that are not on screen can still arrive
   protected readonly mayHaveMore = computed(() => {
-    if (!this.pending() || this.knownCatalog()) return false;
-    return !isNarrowerThan(this.typedFilters(), this.shownCatalog()!.filters);
+    if (!this.pending() || this.knownPage()) return false;
+    return !this.sameResults() || this.visibleItems().length === 0;
   });
 
-  // A new order can not be previewed, so the list is dimmed
-  protected readonly reordering = computed(() => {
+  // Another order or page is loading, so the list is dimmed
+  protected readonly dimmed = computed(() => {
     const catalog = this.shownCatalog();
+    if (!this.pending() || this.knownPage()) return false;
     const { sort, order } = this.typedFilters();
-    if (!catalog || this.knownCatalog()) return false;
-    return catalog.filters.sort !== sort || catalog.filters.order !== order;
+    return (
+      this.sameResults() ||
+      catalog!.query.filters.sort !== sort ||
+      catalog!.query.filters.order !== order
+    );
   });
 
   // Skeletons for the rest of the page
   protected readonly missingCards = computed(() =>
     this.mayHaveMore() ? placeholders(PAGE_SIZE - this.visibleItems().length) : [],
   );
+
+  protected readonly total = computed(() => {
+    const shownTotal = this.shownCatalog()?.total ?? 0;
+    return this.pending() ? (this.knownPage()?.total ?? shownTotal) : shownTotal;
+  });
+  protected readonly totalPages = computed(() => Math.ceil(this.total() / PAGE_SIZE));
 
   protected readonly filtered = computed(() => hasActiveFilters(this.typedFilters()));
 
@@ -194,6 +251,12 @@ export class Catalog {
     this.reload();
   }
 
+  protected goToPage(page: number): void {
+    // Unlike filters, pages go in the history, so the back button works
+    this.saveInUrl(this.filtersModel(), page, false);
+    window.scrollTo({ top: 0 });
+  }
+
   protected clearFilters(): void {
     // Clearing the filters keeps the chosen order
     const { sort, order } = this.urlFilters();
@@ -202,7 +265,7 @@ export class Catalog {
 
   private saveCatalog(catalog: LoadedCatalog): void {
     this.savedCatalogs.update((saved) => {
-      const others = saved.filter((other) => !haveSameFilters(other.filters, catalog.filters));
+      const others = saved.filter((other) => !haveSameQuery(other.query, catalog.query));
       return [catalog, ...others].slice(0, MAX_SAVED_CATALOGS);
     });
   }
@@ -211,13 +274,22 @@ export class Catalog {
     // The change came from the URL, so there is nothing to save
     if (haveSameFilters(filters, this.urlFilters())) return;
 
+    // Back to the first page in the same navigation, so there is only one request.
+    // Changing filters does not fill the browser history
+    this.saveInUrl(filters, 1, true);
+  }
+
+  private saveInUrl(filters: CatalogFiltersForm, page: number, replaceUrl: boolean): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: toUrlParams(filters),
-      // Changing filters does not fill the browser history
-      replaceUrl: true,
+      queryParams: toUrlParams(filters, page),
+      replaceUrl,
     });
   }
+}
+
+function haveSameQuery(first: CatalogQuery, second: CatalogQuery): boolean {
+  return first.page === second.page && haveSameFilters(first.filters, second.filters);
 }
 
 // One number per card, none when the count is zero or less

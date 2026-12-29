@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '#environment';
 import { sendRequest } from '#contexts/shared/infrastructure/send-request';
-import { ItemDTO } from '#contexts/items/domain/dtos/item.dto';
+import { ItemPageDTO } from '#contexts/items/domain/dtos/item-page.dto';
 import { ItemQuery } from '#contexts/items/domain/entities/item-filters.entity';
 import { ItemRepository } from './item.repository.contract';
 
@@ -11,9 +11,9 @@ export class ItemHttpRepository extends ItemRepository {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/items`;
 
-  override findItems(query: ItemQuery, abortSignal?: AbortSignal): Promise<ItemDTO[]> {
+  override findItemPage(query: ItemQuery, abortSignal?: AbortSignal): Promise<ItemPageDTO> {
     return sendRequest(
-      this.http.get<ItemDTO[]>(this.url, {
+      this.http.get<ItemPageDTO>(this.url, {
         params: toQueryParams(query),
         // Without it, a request with no answer would load forever
         timeout: 20_000,

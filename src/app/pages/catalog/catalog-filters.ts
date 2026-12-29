@@ -38,19 +38,26 @@ export function readFiltersFromUrl(queryParams: ParamMap): CatalogFiltersForm {
   };
 }
 
+// Anything that is not a number from 1 to 9999 is the first page
+export function readPageFromUrl(queryParams: ParamMap): number {
+  const page = queryParams.get('page') ?? '';
+  return /^[1-9]\d{0,3}$/.test(page) ? Number(page) : 1;
+}
+
 // null removes the parameter from the URL
-export function toUrlParams(filters: CatalogFiltersForm): Params {
+export function toUrlParams(filters: CatalogFiltersForm, page: number): Params {
   return {
     search: filters.search || null,
     type: filters.type || null,
     available: filters.onlyAvailable || null,
     sort: filters.sort || null,
     order: filters.order || null,
+    page: page > 1 ? page : null,
   };
 }
 
 // Empty fields are left out, and the API uses its defaults
-export function toItemQuery(filters: CatalogFiltersForm): ItemQuery {
+export function toItemQuery(filters: CatalogFiltersForm, page: number): ItemQuery {
   return {
     // Trimmed only here, so the field keeps the space between two words
     search: filters.search.trim() || undefined,
@@ -58,6 +65,8 @@ export function toItemQuery(filters: CatalogFiltersForm): ItemQuery {
     available: filters.onlyAvailable || undefined,
     sort: isUrlSort(filters.sort) ? filters.sort : undefined,
     order: filters.order === 'desc' ? 'desc' : undefined,
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
   };
 }
 

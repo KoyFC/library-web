@@ -13,4 +13,6 @@ export type ItemFilters = {
 export type ItemQuery = ItemFilters & {
   sort?: ItemSort;
   order?: SortOrder;
+  limit?: number;
+  offset?: number;
 };

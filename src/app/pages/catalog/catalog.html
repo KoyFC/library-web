@@ -19,7 +19,10 @@
     @if (mayHaveMore()) {
       <p class="visually-hidden" role="status">Loading…</p>
     }
-    <ul class="cards" [class.updating]="reordering()" [attr.aria-busy]="pending()">
+    @if (!mayHaveMore()) {
+      <p>{{ total() }} {{ total() === 1 ? 'item' : 'items' }}</p>
+    }
+    <ul class="cards" [class.updating]="dimmed()" [attr.aria-busy]="pending()">
       @for (item of visibleItems(); track item.id) {
         <li><app-item-card [item]="item" /></li>
       }
@@ -27,6 +30,28 @@
         <li aria-hidden="true"><app-skeleton height="14rem" /></li>
       }
     </ul>
+    @if (!mayHaveMore()) {
+      <nav class="pages" aria-label="Catalog pages">
+        <button
+          type="button"
+          [disabled]="typing() || targetQuery().page === 1"
+          (click)="goToPage(targetQuery().page - 1)"
+        >
+          Previous
+        </button>
+        <span>Page {{ targetQuery().page }} of {{ totalPages() }}</span>
+        <button
+          type="button"
+          [disabled]="typing() || targetQuery().page >= totalPages()"
+          (click)="goToPage(targetQuery().page + 1)"
+        >
+          Next
+        </button>
+      </nav>
+    }
+  } @else if (total() > 0) {
+    <p>This page does not exist</p>
+    <button type="button" (click)="goToPage(1)">Go to the first page</button>
   } @else if (filtered()) {
     <p>No items match your search</p>
     <button type="button" (click)="clearFilters()">Clear filters</button>

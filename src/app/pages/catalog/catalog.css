@@ -25,3 +25,9 @@
 .updating {
   opacity: 0.5;
 }
+
+.pages {
+  justify-content: center;
+  margin-top: 1rem;
+  border-bottom: none;
+}
