@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField } from '@angular/forms/signals';
+import { debounce, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelectInput, SelectOption } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
@@ -45,7 +45,10 @@ export class Catalog {
 
   // The form can change it, and it starts again from the URL when the URL changes
   private readonly filtersModel = linkedSignal(() => this.urlFilters());
-  protected readonly filtersForm = form(this.filtersModel);
+  protected readonly filtersForm = form(this.filtersModel, (path) => {
+    // Waits until you stop typing, so there is not one request per letter
+    debounce(path.search, 300);
+  });
 
   // The whole list, the filters are applied here in the browser
   private readonly catalogRequest = resource({
