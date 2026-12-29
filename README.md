@@ -36,17 +36,19 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 
 - Register, log in and log out
 - Keep the session alive: send the access token, renew it when it expires and load the current user
-- Catalog of books and videogames with search, type and availability filters and sorting, only for logged-in users
+- Catalog of books and videogames with search, type and availability filters, sorting and pages, only for logged-in users
 - Show API errors and successful log ins and sign ups in toasts, and reuse the same `TextInput` in every form
 
 ## Catalog
 
-`/catalog` asks for every visible item once (`GET /items?hidden=false`, also for admins) and filters and sorts it in the browser, so changes show at once
+`/catalog` asks the API for one page of visible items (`GET /items?hidden=false`, also for admins). The API filters, sorts and paginates, and also says the total
 
-- Filters and order live in the URL, for example `/catalog?search=dune&type=book&sort=creator&order=desc`
-- The search looks at the title and the creator, ignoring case but not accents
-- The list is loaded again when you come back to the tab. If that fails, the last list stays on screen
-- Skeletons only show while there is no list yet
+- Filters, order, page and page size live in the URL, for example `/catalog?search=dune&type=book&sort=creator&order=desc&size=24&page=2`
+- Pages have 12 items, or 6, 24 or 48. Changing a filter, the order or the size goes back to the first page. Page changes go in the browser history, filter changes don't
+- The search looks at the title and the creator, ignoring case but not accents. It waits 300 ms after you stop typing
+- A new query cancels the previous request, so an old answer never replaces a new one
+- While the API answers, the page shows a preview made from what it already has, including the last 10 answers, and skeletons for what can still arrive (`catalog-preview.ts`)
+- The page is loaded again when you come back to the tab. If that fails, the last list stays on screen
 
 ## Session
 
@@ -68,19 +70,10 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 
 ## Next steps
 
-1. **Pagination**: receive the catalog in pages. See below
-2. **Borrowing**: item page, borrow, my loans and return
-3. **Admin**: create, edit, hide, restore and delete items
-4. **Admin**: every loan, with filters
-5. **Admin**: list, create and edit users
-6. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
+1. **Borrowing**: item page, borrow, my loans and return
+2. **Admin**: create, edit, hide, restore and delete items
+3. **Admin**: every loan, with filters
+4. **Admin**: list, create and edit users
+5. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
-Missing in the API: deleting users, editing your own profile and paginated lists
-
-## Pagination
-
-Today the web downloads the whole catalog, then filters and sorts it in the browser. That stops working well with thousands of items
-
-- **API**: add `limit`, `offset` and sorting to `GET /items`, and say whether there are more results
-- **API does the filtering**: the web only has one page, so filtering it would miss results. `search`, `type` and `available` already exist in the API
-- **Web**: the URL and the controls stay the same. Typing needs a delay again, and old requests should be cancelled
+Missing in the API: deleting users, editing your own profile, and paginated lists for users and loans
