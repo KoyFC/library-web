@@ -5,6 +5,7 @@ import {
   inject,
   linkedSignal,
   resource,
+  signal,
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -22,6 +23,9 @@ import {
   EMPTY_FILTERS,
   hasActiveFilters,
   haveSameFilters,
+  isNarrowerThan,
+  matchesFilters,
+  PAGE_SIZE,
   readFiltersFromUrl,
   toItemQuery,
   toUrlParams,
@@ -32,6 +36,8 @@ type LoadedCatalog = {
   filters: CatalogFiltersForm;
   items: Item[];
 };
+
+const MAX_SAVED_CATALOGS = 10;
 
 @Component({
   imports: [FormField, ItemCard, RouterLink, SelectInput, Skeleton, TextInput],
@@ -59,13 +65,18 @@ export class Catalog {
     debounce(path.search, 300);
   });
 
+  // Last answers, newest first, to preview searches already seen
+  private readonly savedCatalogs = signal<LoadedCatalog[]>([]);
+
   // New filters cancel the current request and start another one
   private readonly catalogRequest = resource({
     params: () => this.urlFilters(),
     loader: async ({ params: filters, abortSignal }): Promise<LoadedCatalog> => {
       const query = toItemQuery(filters);
       const items = await this.findCatalogItemsUseCase.execute({ query, abortSignal });
-      return { filters, items };
+      const catalog = { filters, items };
+      this.saveCatalog(catalog);
+      return catalog;
     },
   });
   protected readonly loading = this.catalogRequest.isLoading;
@@ -89,14 +100,62 @@ export class Catalog {
     },
   });
 
-  // The list on screen belongs to the previous filters
-  protected readonly updating = computed(
-    () => this.loading() && this.shownCatalog()?.filters !== this.urlFilters(),
-  );
-  protected readonly filtered = computed(() => {
+  // What the controls say right now, without waiting for the search delay
+  private readonly typedFilters = computed<CatalogFiltersForm>(() => ({
+    ...this.filtersModel(),
+    search: this.filtersForm.search().controlValue(),
+  }));
+
+  // The list on screen is not yet the result of what the controls say
+  protected readonly pending = computed(() => {
     const catalog = this.shownCatalog();
-    return !!catalog && hasActiveFilters(catalog.filters);
+    return !!catalog && !haveSameFilters(catalog.filters, this.typedFilters());
   });
+
+  // A saved answer with every result of what the controls say
+  private readonly knownCatalog = computed(() => {
+    const typed = this.typedFilters();
+    const saved = this.savedCatalogs();
+    return (
+      saved.find(({ filters }) => haveSameFilters(filters, typed)) ??
+      // A wider one also works, but only if it has the same order
+      saved.find(
+        ({ filters }) =>
+          filters.sort === typed.sort &&
+          filters.order === typed.order &&
+          isNarrowerThan(typed, filters),
+      )
+    );
+  });
+
+  // While waiting for the API, the best list we have is filtered here
+  protected readonly visibleItems = computed(() => {
+    const shownItems = this.shownCatalog()?.items ?? [];
+    if (!this.pending()) return shownItems;
+    const items = this.knownCatalog()?.items ?? shownItems;
+    return items.filter((item) => matchesFilters(item, this.typedFilters()));
+  });
+
+  // Wider filters can bring items that are not on screen
+  protected readonly mayHaveMore = computed(() => {
+    if (!this.pending() || this.knownCatalog()) return false;
+    return !isNarrowerThan(this.typedFilters(), this.shownCatalog()!.filters);
+  });
+
+  // A new order can not be previewed, so the list is dimmed
+  protected readonly reordering = computed(() => {
+    const catalog = this.shownCatalog();
+    const { sort, order } = this.typedFilters();
+    if (!catalog || this.knownCatalog()) return false;
+    return catalog.filters.sort !== sort || catalog.filters.order !== order;
+  });
+
+  // Skeletons for the rest of the page
+  protected readonly missingCards = computed(() =>
+    this.mayHaveMore() ? placeholders(PAGE_SIZE - this.visibleItems().length) : [],
+  );
+
+  protected readonly filtered = computed(() => hasActiveFilters(this.typedFilters()));
 
   protected readonly typeOptions: readonly SelectOption[] = [
     { value: '', label: 'All types' },
@@ -113,7 +172,7 @@ export class Catalog {
     { value: '', label: 'Ascending' },
     { value: 'desc', label: 'Descending' },
   ];
-  protected readonly skeletonCards = [1, 2, 3, 4];
+  protected readonly skeletonCards = placeholders(PAGE_SIZE);
 
   constructor() {
     effect(() => {
@@ -129,13 +188,23 @@ export class Catalog {
 
   // Availability may have changed while the tab was in the background
   protected reloadWhenVisible(): void {
-    if (document.visibilityState === 'visible' && this.session.isAuthenticated()) this.reload();
+    if (document.visibilityState !== 'visible' || !this.session.isAuthenticated()) return;
+    // The other saved answers are old too
+    this.savedCatalogs.set([]);
+    this.reload();
   }
 
   protected clearFilters(): void {
     // Clearing the filters keeps the chosen order
     const { sort, order } = this.urlFilters();
     this.filtersForm().reset({ ...EMPTY_FILTERS, sort, order });
+  }
+
+  private saveCatalog(catalog: LoadedCatalog): void {
+    this.savedCatalogs.update((saved) => {
+      const others = saved.filter((other) => !haveSameFilters(other.filters, catalog.filters));
+      return [catalog, ...others].slice(0, MAX_SAVED_CATALOGS);
+    });
   }
 
   private saveFiltersInUrl(filters: CatalogFiltersForm): void {
@@ -149,4 +218,9 @@ export class Catalog {
       replaceUrl: true,
     });
   }
+}
+
+// One number per card, none when the count is zero or less
+function placeholders(count: number): number[] {
+  return Array.from({ length: Math.max(count, 0) }, (_, index) => index);
 }

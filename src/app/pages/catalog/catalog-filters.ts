@@ -1,6 +1,6 @@
 import { ParamMap, Params } from '@angular/router';
 import { ItemSort, ItemQuery } from '#contexts/items/domain/entities/item-filters.entity';
-import { ItemType } from '#contexts/items/domain/entities/item.entity';
+import { Item, ItemType } from '#contexts/items/domain/entities/item.entity';
 
 // What the form edits. An empty type means every type
 export type CatalogFiltersForm = {
@@ -11,6 +11,8 @@ export type CatalogFiltersForm = {
   // Empty means ascending
   order: string;
 };
+
+export const PAGE_SIZE = 12;
 
 export const EMPTY_FILTERS: CatalogFiltersForm = {
   search: '',
@@ -62,6 +64,29 @@ export function toItemQuery(filters: CatalogFiltersForm): ItemQuery {
 // The order does not hide any item, so it does not count
 export function hasActiveFilters(filters: CatalogFiltersForm): boolean {
   return filters.search.trim() !== '' || filters.type !== '' || filters.onlyAvailable;
+}
+
+// Same rules as the API, to show matches before it answers
+export function matchesFilters(item: Item, filters: CatalogFiltersForm): boolean {
+  const search = filters.search.trim().toLowerCase();
+  const matchesSearch = [item.title, item.creator].some((text) =>
+    text.toLowerCase().includes(search),
+  );
+
+  if (!matchesSearch) return false;
+  if (filters.type && item.type !== filters.type) return false;
+  if (filters.onlyAvailable && item.availableCopies === 0) return false;
+  return true;
+}
+
+// Every result of narrower is also a result of wider
+export function isNarrowerThan(narrower: CatalogFiltersForm, wider: CatalogFiltersForm): boolean {
+  const narrowerSearch = narrower.search.trim().toLowerCase();
+  return (
+    narrowerSearch.includes(wider.search.trim().toLowerCase()) &&
+    (!wider.type || narrower.type === wider.type) &&
+    (!wider.onlyAvailable || narrower.onlyAvailable)
+  );
 }
 
 export function haveSameFilters(first: CatalogFiltersForm, second: CatalogFiltersForm): boolean {
