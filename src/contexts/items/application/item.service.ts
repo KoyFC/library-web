@@ -9,8 +9,8 @@ export class ItemService {
   private readonly repository = inject(ItemRepository);
   private readonly mapper = new ItemMapper();
 
-  async findItems(filters: ItemFilters): Promise<Item[]> {
-    const dtos = await this.repository.findItems(filters);
+  async findItems(filters: ItemFilters, abortSignal?: AbortSignal): Promise<Item[]> {
+    const dtos = await this.repository.findItems(filters, abortSignal);
     return dtos.map((dto) => this.mapper.toEntity(dto));
   }
 }

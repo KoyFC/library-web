@@ -52,7 +52,7 @@ export class Catalog {
 
   // The whole list, the filters are applied here in the browser
   private readonly catalogRequest = resource({
-    loader: () => this.findCatalogItemsUseCase.execute(),
+    loader: ({ abortSignal }) => this.findCatalogItemsUseCase.execute({ abortSignal }),
   });
   protected readonly loading = this.catalogRequest.isLoading;
 

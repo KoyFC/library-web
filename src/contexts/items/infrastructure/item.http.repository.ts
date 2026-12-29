@@ -11,13 +11,14 @@ export class ItemHttpRepository extends ItemRepository {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/items`;
 
-  override findItems(filters: ItemFilters): Promise<ItemDTO[]> {
+  override findItems(filters: ItemFilters, abortSignal?: AbortSignal): Promise<ItemDTO[]> {
     return sendRequest(
       this.http.get<ItemDTO[]>(this.url, {
         params: toQueryParams(filters),
         // Without it, a request with no answer would load forever
         timeout: 20_000,
       }),
+      abortSignal,
     );
   }
 }
