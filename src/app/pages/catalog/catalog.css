@@ -26,7 +26,13 @@
   opacity: 0.5;
 }
 
+/* Same space as the paragraph with the number */
+.count {
+  margin: 1rem 0;
+}
+
 .pages {
+  display: flex;
   justify-content: center;
   margin-top: 1rem;
   border-bottom: none;

@@ -10,9 +10,11 @@ export type CatalogFiltersForm = {
   sort: string;
   // Empty means ascending
   order: string;
+  // Empty means the default size
+  pageSize: string;
 };
 
-export const PAGE_SIZE = 12;
+export const DEFAULT_PAGE_SIZE = 12;
 
 export const EMPTY_FILTERS: CatalogFiltersForm = {
   search: '',
@@ -20,21 +22,27 @@ export const EMPTY_FILTERS: CatalogFiltersForm = {
   onlyAvailable: false,
   sort: '',
   order: '',
+  pageSize: '',
 };
 
 // Title is the default order, so it is not written in the URL
 const URL_SORTS = ['creator', 'available', 'added'] as const satisfies readonly ItemSort[];
 
+// The default one is not written in the URL
+const URL_PAGE_SIZES = ['6', '24', '48'];
+
 // Anyone can write anything in the URL, so unknown values are ignored
 export function readFiltersFromUrl(queryParams: ParamMap): CatalogFiltersForm {
   const type = queryParams.get('type');
   const sort = queryParams.get('sort');
+  const size = queryParams.get('size') ?? '';
   return {
     search: queryParams.get('search') ?? '',
     type: isItemType(type) ? type : '',
     onlyAvailable: queryParams.get('available') === 'true',
     sort: isUrlSort(sort) ? sort : '',
     order: queryParams.get('order') === 'desc' ? 'desc' : '',
+    pageSize: URL_PAGE_SIZES.includes(size) ? size : '',
   };
 }
 
@@ -52,6 +60,7 @@ export function toUrlParams(filters: CatalogFiltersForm, page: number): Params {
     available: filters.onlyAvailable || null,
     sort: filters.sort || null,
     order: filters.order || null,
+    size: filters.pageSize || null,
     page: page > 1 ? page : null,
   };
 }
@@ -65,9 +74,13 @@ export function toItemQuery(filters: CatalogFiltersForm, page: number): ItemQuer
     available: filters.onlyAvailable || undefined,
     sort: isUrlSort(filters.sort) ? filters.sort : undefined,
     order: filters.order === 'desc' ? 'desc' : undefined,
-    limit: PAGE_SIZE,
-    offset: (page - 1) * PAGE_SIZE,
+    limit: getPageSize(filters),
+    offset: (page - 1) * getPageSize(filters),
   };
+}
+
+export function getPageSize(filters: CatalogFiltersForm): number {
+  return Number(filters.pageSize) || DEFAULT_PAGE_SIZE;
 }
 
 // The order does not hide any item, so it does not count
@@ -104,7 +117,8 @@ export function haveSameFilters(first: CatalogFiltersForm, second: CatalogFilter
     first.type === second.type &&
     first.onlyAvailable === second.onlyAvailable &&
     first.sort === second.sort &&
-    first.order === second.order
+    first.order === second.order &&
+    first.pageSize === second.pageSize
   );
 }
 

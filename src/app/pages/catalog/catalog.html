@@ -9,6 +9,11 @@
   </label>
   <app-select-input label="Sort by" [options]="sortOptions" [formField]="filtersForm.sort" />
   <app-select-input label="Order" [options]="orderOptions" [formField]="filtersForm.order" />
+  <app-select-input
+    label="Items per page"
+    [options]="pageSizeOptions"
+    [formField]="filtersForm.pageSize"
+  />
 </div>
 
 @if (!session.isAuthenticated()) {
@@ -19,8 +24,10 @@
     @if (mayHaveMore()) {
       <p class="visually-hidden" role="status">Loading…</p>
     }
-    @if (!mayHaveMore()) {
+    @if (totalKnown()) {
       <p>{{ total() }} {{ total() === 1 ? 'item' : 'items' }}</p>
+    } @else {
+      <div class="count"><app-skeleton width="5rem" height="1.5rem" /></div>
     }
     <ul class="cards" [class.updating]="dimmed()" [attr.aria-busy]="pending()">
       @for (item of visibleItems(); track item.id) {
@@ -30,7 +37,7 @@
         <li aria-hidden="true"><app-skeleton height="14rem" /></li>
       }
     </ul>
-    @if (!mayHaveMore()) {
+    @if (totalKnown()) {
       <nav class="pages" aria-label="Catalog pages">
         <button
           type="button"
@@ -48,6 +55,8 @@
           Next
         </button>
       </nav>
+    } @else {
+      <div class="pages"><app-skeleton width="16rem" height="2.5rem" /></div>
     }
   } @else if (total() > 0) {
     <p>This page does not exist</p>
@@ -60,8 +69,9 @@
   }
 } @else if (loading()) {
   <p class="visually-hidden" role="status">Loading…</p>
+  <div class="count"><app-skeleton width="5rem" height="1.5rem" /></div>
   <ul class="cards" aria-hidden="true">
-    @for (card of skeletonCards; track card) {
+    @for (card of skeletonCards(); track card) {
       <li><app-skeleton height="14rem" /></li>
     }
   </ul>
