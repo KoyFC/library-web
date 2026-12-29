@@ -17,29 +17,24 @@ import { ItemCard } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { SessionService } from '#app/services/session/session.service';
 import { FindCatalogItemsUseCase } from '#contexts/items/application/usecases/find-catalog-items.usecase';
-import { ItemPage } from '#contexts/items/domain/entities/item-page.entity';
 import {
   CatalogFiltersForm,
   EMPTY_FILTERS,
   getPageSize,
   hasActiveFilters,
   haveSameFilters,
-  isNarrowerThan,
-  matchesFilters,
   readFiltersFromUrl,
   readPageFromUrl,
   toItemQuery,
   toUrlParams,
 } from './catalog-filters';
-
-// What the API is asked for
-type CatalogQuery = {
-  filters: CatalogFiltersForm;
-  page: number;
-};
-
-// An answer, and what was asked to get it
-type LoadedCatalog = ItemPage & { query: CatalogQuery };
+import {
+  CatalogQuery,
+  haveSameQuery,
+  LoadedCatalog,
+  placeholders,
+  previewCatalog,
+} from './catalog-preview';
 
 const MAX_SAVED_CATALOGS = 10;
 
@@ -94,7 +89,7 @@ export class Catalog {
   protected readonly loading = this.catalogRequest.isLoading;
 
   // Keeps the last page while loading, and also if reloading that same page fails
-  protected readonly shownCatalog = linkedSignal<
+  private readonly shownCatalog = linkedSignal<
     { query: CatalogQuery; loaded?: LoadedCatalog; failed: boolean },
     LoadedCatalog | undefined
   >({
@@ -129,122 +124,11 @@ export class Catalog {
     page: this.typing() ? 1 : this.urlPage(),
   }));
 
-  // The page on screen is not yet the one the controls ask for
-  protected readonly pending = computed(() => {
-    const catalog = this.shownCatalog();
-    return !!catalog && !haveSameQuery(catalog.query, this.targetQuery());
-  });
-
-  // What the saved answers already tell about the target page
-  private readonly knownPage = computed<ItemPage | undefined>(() => {
+  // Missing until there is a first answer
+  protected readonly preview = computed(() => {
     const shown = this.shownCatalog();
-    if (!shown) return undefined;
-
-    const target = this.targetQuery();
-    const answers = [...this.savedCatalogs(), shown];
-    const exact = answers.find(({ query }) => haveSameQuery(query, target));
-    if (exact) return exact;
-
-    // One page with every result of wider filters, in the same order, can be filtered here
-    const wider = answers.find(
-      ({ query, items, total }) =>
-        query.page === 1 &&
-        total <= items.length &&
-        query.filters.sort === target.filters.sort &&
-        query.filters.order === target.filters.order &&
-        isNarrowerThan(target.filters, query.filters),
-    );
-    if (!wider) return undefined;
-
-    const matches = wider.items.filter((item) => matchesFilters(item, target.filters));
-    const pageSize = getPageSize(target.filters);
-    const first = (target.page - 1) * pageSize;
-    return { items: matches.slice(first, first + pageSize), total: matches.length };
+    return shown && previewCatalog(this.targetQuery(), shown, this.savedCatalogs());
   });
-
-  // The same items in another order or page
-  private readonly sameResults = computed(() => {
-    const catalog = this.shownCatalog();
-    const typed = this.typedFilters();
-    return (
-      !!catalog &&
-      isNarrowerThan(typed, catalog.query.filters) &&
-      isNarrowerThan(catalog.query.filters, typed)
-    );
-  });
-
-  private readonly pageSize = computed(() => getPageSize(this.typedFilters()));
-
-  // A bigger page of the same results, so there are empty places to fill
-  private readonly growing = computed(() => {
-    const catalog = this.shownCatalog();
-    if (!catalog || !this.sameResults()) return false;
-    const { sort, order } = this.typedFilters();
-    return (
-      catalog.query.page === 1 &&
-      catalog.query.filters.sort === sort &&
-      catalog.query.filters.order === order &&
-      catalog.total > catalog.items.length &&
-      this.pageSize() > catalog.items.length
-    );
-  });
-
-  // While waiting for the API, the best we have
-  protected readonly visibleItems = computed(() => {
-    const shownItems = this.shownCatalog()?.items ?? [];
-    if (!this.pending()) return shownItems;
-    const knownPage = this.knownPage();
-    if (knownPage) return knownPage.items;
-    // Another order or page can not be previewed
-    if (this.sameResults()) return shownItems;
-    return shownItems.filter((item) => matchesFilters(item, this.typedFilters()));
-  });
-
-  // Items that are not on screen can still arrive
-  protected readonly mayHaveMore = computed(() => {
-    if (!this.pending() || this.knownPage()) return false;
-    return !this.sameResults() || this.growing() || this.visibleItems().length === 0;
-  });
-
-  // Another order or page is loading, so the list is dimmed
-  protected readonly dimmed = computed(() => {
-    const catalog = this.shownCatalog();
-    if (!this.pending() || this.knownPage() || this.growing()) return false;
-    const { sort, order } = this.typedFilters();
-    return (
-      this.sameResults() ||
-      catalog!.query.filters.sort !== sort ||
-      catalog!.query.filters.order !== order
-    );
-  });
-
-  // Whether the number of results is known before the API answers
-  protected readonly totalKnown = computed(
-    () => !this.pending() || !!this.knownPage() || this.sameResults(),
-  );
-
-  // The most results that can still match, when the answer is not here yet
-  private readonly maxTotal = computed(() => {
-    const catalog = this.shownCatalog()!;
-    if (this.sameResults()) return catalog.total;
-    if (!isNarrowerThan(this.typedFilters(), catalog.query.filters)) return Infinity;
-    // Items on screen that stopped matching are not coming back
-    return catalog.total - (catalog.items.length - this.visibleItems().length);
-  });
-
-  // Skeletons for the empty places that can still be filled
-  protected readonly missingCards = computed(() => {
-    if (!this.mayHaveMore()) return [];
-    const first = (this.targetQuery().page - 1) * this.pageSize();
-    const expected = Math.min(this.pageSize(), this.maxTotal() - first);
-    return placeholders(expected - this.visibleItems().length);
-  });
-
-  protected readonly total = computed(() => {
-    const shownTotal = this.shownCatalog()?.total ?? 0;
-    return this.pending() ? (this.knownPage()?.total ?? shownTotal) : shownTotal;
-  });
-  protected readonly totalPages = computed(() => Math.ceil(this.total() / this.pageSize()));
 
   protected readonly filtered = computed(() => hasActiveFilters(this.typedFilters()));
 
@@ -269,7 +153,7 @@ export class Catalog {
     { value: '24', label: '24' },
     { value: '48', label: '48' },
   ];
-  protected readonly skeletonCards = computed(() => placeholders(this.pageSize()));
+  protected readonly skeletonCards = computed(() => placeholders(getPageSize(this.typedFilters())));
 
   constructor() {
     effect(() => {
@@ -326,13 +210,4 @@ export class Catalog {
       replaceUrl,
     });
   }
-}
-
-function haveSameQuery(first: CatalogQuery, second: CatalogQuery): boolean {
-  return first.page === second.page && haveSameFilters(first.filters, second.filters);
-}
-
-// One number per card, none when the count is zero or less
-function placeholders(count: number): number[] {
-  return Array.from({ length: Math.max(count, 0) }, (_, index) => index);
 }

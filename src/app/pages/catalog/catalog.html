@@ -19,25 +19,25 @@
 @if (!session.isAuthenticated()) {
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
-} @else if (shownCatalog()) {
-  @if (visibleItems().length || mayHaveMore()) {
-    @if (mayHaveMore()) {
+} @else if (preview(); as preview) {
+  @if (preview.items.length || preview.mayHaveMore) {
+    @if (preview.mayHaveMore) {
       <p class="visually-hidden" role="status">Loading…</p>
     }
-    @if (totalKnown()) {
-      <p>{{ total() }} {{ total() === 1 ? 'item' : 'items' }}</p>
+    @if (preview.totalKnown) {
+      <p>{{ preview.total }} {{ preview.total === 1 ? 'item' : 'items' }}</p>
     } @else {
       <div class="count"><app-skeleton width="5rem" height="1.5rem" /></div>
     }
-    <ul class="cards" [class.updating]="dimmed()" [attr.aria-busy]="pending()">
-      @for (item of visibleItems(); track item.id) {
+    <ul class="cards" [class.updating]="preview.dimmed" [attr.aria-busy]="preview.pending">
+      @for (item of preview.items; track item.id) {
         <li><app-item-card [item]="item" /></li>
       }
-      @for (card of missingCards(); track card) {
+      @for (card of preview.missingCards; track card) {
         <li aria-hidden="true"><app-skeleton height="14rem" /></li>
       }
     </ul>
-    @if (totalKnown()) {
+    @if (preview.totalKnown) {
       <nav class="pages" aria-label="Catalog pages">
         <button
           type="button"
@@ -46,10 +46,10 @@
         >
           Previous
         </button>
-        <span>Page {{ targetQuery().page }} of {{ totalPages() }}</span>
+        <span>Page {{ targetQuery().page }} of {{ preview.totalPages }}</span>
         <button
           type="button"
-          [disabled]="typing() || targetQuery().page >= totalPages()"
+          [disabled]="typing() || targetQuery().page >= preview.totalPages"
           (click)="goToPage(targetQuery().page + 1)"
         >
           Next
@@ -58,7 +58,7 @@
     } @else {
       <div class="pages"><app-skeleton width="16rem" height="2.5rem" /></div>
     }
-  } @else if (total() > 0) {
+  } @else if (preview.total > 0) {
     <p>This page does not exist</p>
     <button type="button" (click)="goToPage(1)">Go to the first page</button>
   } @else if (filtered()) {
