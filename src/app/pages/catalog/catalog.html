@@ -14,14 +14,14 @@
 @if (!session.isAuthenticated()) {
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
-} @else if (loadedItems(); as items) {
-  @if (visibleItems().length) {
-    <ul class="cards">
-      @for (item of visibleItems(); track item.id) {
+} @else if (shownCatalog(); as catalog) {
+  @if (catalog.items.length) {
+    <ul class="cards" [class.updating]="updating()" [attr.aria-busy]="updating()">
+      @for (item of catalog.items; track item.id) {
         <li><app-item-card [item]="item" /></li>
       }
     </ul>
-  } @else if (items.length) {
+  } @else if (filtered()) {
     <p>No items match your search</p>
     <button type="button" (click)="clearFilters()">Clear filters</button>
   } @else {

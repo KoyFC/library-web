@@ -1,6 +1,6 @@
 import { ItemDTO } from '#contexts/items/domain/dtos/item.dto';
-import { ItemFilters } from '#contexts/items/domain/entities/item-filters.entity';
+import { ItemQuery } from '#contexts/items/domain/entities/item-filters.entity';
 
 export abstract class ItemRepository {
-  abstract findItems(filters: ItemFilters, abortSignal?: AbortSignal): Promise<ItemDTO[]>;
+  abstract findItems(query: ItemQuery, abortSignal?: AbortSignal): Promise<ItemDTO[]>;
 }

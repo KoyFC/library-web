@@ -20,12 +20,18 @@ import { Item } from '#contexts/items/domain/entities/item.entity';
 import {
   CatalogFiltersForm,
   EMPTY_FILTERS,
+  hasActiveFilters,
   haveSameFilters,
-  matchesFilters,
   readFiltersFromUrl,
-  sortItems,
+  toItemQuery,
   toUrlParams,
 } from './catalog-filters';
+
+// What is on screen, and the filters it was loaded with
+type LoadedCatalog = {
+  filters: CatalogFiltersForm;
+  items: Item[];
+};
 
 @Component({
   imports: [FormField, ItemCard, RouterLink, SelectInput, Skeleton, TextInput],
@@ -41,7 +47,10 @@ export class Catalog {
   protected readonly session = inject(SessionService);
 
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
-  private readonly urlFilters = computed(() => readFiltersFromUrl(this.queryParams()));
+  // Same filters keep the same object, so nothing is loaded twice
+  private readonly urlFilters = computed(() => readFiltersFromUrl(this.queryParams()), {
+    equal: haveSameFilters,
+  });
 
   // The form can change it, and it starts again from the URL when the URL changes
   private readonly filtersModel = linkedSignal(() => this.urlFilters());
@@ -50,24 +59,43 @@ export class Catalog {
     debounce(path.search, 300);
   });
 
-  // The whole list, the filters are applied here in the browser
+  // New filters cancel the current request and start another one
   private readonly catalogRequest = resource({
-    loader: ({ abortSignal }) => this.findCatalogItemsUseCase.execute({ abortSignal }),
+    params: () => this.urlFilters(),
+    loader: async ({ params: filters, abortSignal }): Promise<LoadedCatalog> => {
+      const query = toItemQuery(filters);
+      const items = await this.findCatalogItemsUseCase.execute({ query, abortSignal });
+      return { filters, items };
+    },
   });
   protected readonly loading = this.catalogRequest.isLoading;
 
-  // Keeps the last list while reloading, and also if a reload fails
-  protected readonly loadedItems = linkedSignal<Item[] | undefined, Item[] | undefined>({
-    source: () => (this.catalogRequest.hasValue() ? this.catalogRequest.value() : undefined),
-    computation: (items, previous) => items ?? previous?.value,
+  // Keeps the last list while loading, and also if reloading that same list fails
+  protected readonly shownCatalog = linkedSignal<
+    { filters: CatalogFiltersForm; loaded?: LoadedCatalog; failed: boolean },
+    LoadedCatalog | undefined
+  >({
+    source: () => ({
+      filters: this.urlFilters(),
+      loaded: this.catalogRequest.hasValue() ? this.catalogRequest.value() : undefined,
+      failed: this.catalogRequest.status() === 'error',
+    }),
+    computation: ({ filters, loaded, failed }, previous) => {
+      if (loaded) return loaded;
+      const lastCatalog = previous?.value;
+      // An old list under new filters would look like their result
+      if (failed && lastCatalog?.filters !== filters) return undefined;
+      return lastCatalog;
+    },
   });
 
-  protected readonly visibleItems = computed(() => {
-    const filters = this.urlFilters();
-    const matchingItems = (this.loadedItems() ?? []).filter((item) =>
-      matchesFilters(item, filters),
-    );
-    return sortItems(matchingItems, filters.sort, filters.order);
+  // The list on screen belongs to the previous filters
+  protected readonly updating = computed(
+    () => this.loading() && this.shownCatalog()?.filters !== this.urlFilters(),
+  );
+  protected readonly filtered = computed(() => {
+    const catalog = this.shownCatalog();
+    return !!catalog && hasActiveFilters(catalog.filters);
   });
 
   protected readonly typeOptions: readonly SelectOption[] = [
