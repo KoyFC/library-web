@@ -6,10 +6,15 @@ import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.s
 import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';
 import { FindMyLoansUseCase } from '#contexts/loans/application/usecases/find-my-loans.usecase';
-import { ReturnLoanUseCase } from '#contexts/loans/application/usecases/return-loan.usecase';
 import { RunLoanActionUseCase } from '#contexts/loans/application/usecases/run-loan-action.usecase';
-import { Loan } from '#contexts/loans/domain/entities/loan.entity';
+import { LoanAction } from '#contexts/loans/domain/entities/loan.entity';
 import { groupLoans } from './loan-groups';
+
+const MESSAGES: Partial<Record<LoanAction, string>> = {
+  cancel: 'Reservation cancelled',
+  report_return: 'Return reported, waiting for an admin',
+  withdraw_report: 'Report withdrawn',
+};
 
 @Component({
   imports: [LoanRow, RouterLink, Skeleton],
@@ -19,7 +24,6 @@ import { groupLoans } from './loan-groups';
 })
 export class MyLoans {
   private readonly findMyLoansUseCase = inject(FindMyLoansUseCase);
-  private readonly returnLoanUseCase = inject(ReturnLoanUseCase);
   private readonly runLoanActionUseCase = inject(RunLoanActionUseCase);
   private readonly catalogCache = inject(CatalogCacheService);
   private readonly toastService = inject(ToastService);
@@ -37,31 +41,19 @@ export class MyLoans {
     this.loansRequest.hasValue() ? groupLoans(this.loansRequest.value()) : undefined,
   );
 
-  protected returnLoan(id: string): Promise<void> {
-    return this.change(id, () => this.returnLoanUseCase.execute(id), 'Item returned');
-  }
-
-  protected cancel(id: string): Promise<void> {
-    return this.change(
-      id,
-      () => this.runLoanActionUseCase.execute({ id, action: 'cancel' }),
-      'Reservation cancelled',
-    );
-  }
-
-  private async change(id: string, request: () => Promise<Loan>, message: string): Promise<void> {
+  protected async run(id: string, action: LoanAction): Promise<void> {
     // Set before any await, so a second call finds it already there
     if (this.busyIds().has(id)) return;
     this.busyIds.update((ids) => new Set(ids).add(id));
 
     try {
-      const changed = await request();
+      const changed = await this.runLoanActionUseCase.execute({ id, action });
       this.loansRequest.value.update((loans) =>
         loans?.map((loan) => (loan.id === id ? changed : loan)),
       );
-      // There is one more copy now
+      // The number of copies may have changed
       this.catalogCache.clear();
-      this.toastService.showSuccess(message);
+      this.toastService.showSuccess(MESSAGES[action] ?? 'Saved');
     } catch {
       // The toast is already on screen. Our list may be old, so ask again
       this.loansRequest.reload();

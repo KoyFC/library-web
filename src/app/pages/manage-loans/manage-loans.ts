@@ -41,7 +41,15 @@ export class ManageLoans {
 
   // They can still take the item, but the admin should know
   protected readonly lateUserIds = computed(
-    () => new Set(this.groups()?.overdue.map((loan) => loan.userId)),
+    () =>
+      new Set(
+        this.loansRequest.hasValue()
+          ? this.loansRequest
+              .value()
+              .filter((loan) => loan.overdue)
+              .map((loan) => loan.userId)
+          : [],
+      ),
   );
 
   protected handOver(id: string): Promise<void> {
@@ -50,6 +58,11 @@ export class ManageLoans {
 
   protected reject(id: string, reason: string): Promise<void> {
     return this.change({ id, action: 'reject', reason }, 'Reservation rejected');
+  }
+
+  // With or without a report from the member
+  protected confirmReturn(id: string): Promise<void> {
+    return this.change({ id, action: 'confirm_return' }, 'Return confirmed');
   }
 
   private async change(request: LoanActionRequest, message: string): Promise<void> {

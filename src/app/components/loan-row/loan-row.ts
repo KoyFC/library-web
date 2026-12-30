@@ -3,7 +3,13 @@ import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
 import { toItemSlug } from '#app/routes/item-slug';
-import { Loan } from '#contexts/loans/domain/entities/loan.entity';
+import { Loan, LoanAction, LoanStatus } from '#contexts/loans/domain/entities/loan.entity';
+
+const BUTTONS: Partial<Record<LoanStatus, { label: string; action: LoanAction }>> = {
+  reserved: { label: 'Cancel', action: 'cancel' },
+  on_loan: { label: 'I returned it', action: 'report_return' },
+  return_reported: { label: 'Withdraw report', action: 'withdraw_report' },
+};
 
 @Component({
   imports: [ConfirmButton, DatePipe, RouterLink],
@@ -15,8 +21,10 @@ export class LoanRow {
   readonly loan = input.required<Loan>();
   readonly busy = input(false);
   readonly disabled = input(false);
-  readonly returnRequested = output<void>();
-  readonly cancelRequested = output<void>();
+  readonly actionRequested = output<LoanAction>();
+
+  // What the borrower can do now, if anything
+  protected readonly button = computed(() => BUTTONS[this.loan().status]);
 
   // A deleted item has no page to link to
   protected readonly slug = computed(() => {

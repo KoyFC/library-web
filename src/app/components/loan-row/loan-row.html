@@ -22,6 +22,9 @@
           Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} · Returned
           {{ loan().returnedAt | date: 'mediumDate' }}
         }
+        @case ('return_reported') {
+          Return reported {{ loan().statusSince | date: 'mediumDate' }} · Waiting for confirmation
+        }
         @default {
           Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} · Due
           {{ loan().dueAt | date: 'mediumDate' }}
@@ -29,17 +32,11 @@
       }
     </p>
   </div>
-  @if (loan().status === 'reserved') {
+  @if (button(); as button) {
     <app-confirm-button
-      [label]="busy() ? 'Cancelling…' : 'Cancel'"
+      [label]="busy() ? 'Saving…' : button.label"
       [disabled]="busy() || disabled()"
-      (confirmed)="cancelRequested.emit()"
-    />
-  } @else if (loan().status === 'on_loan') {
-    <app-confirm-button
-      [label]="busy() ? 'Returning…' : 'Return'"
-      [disabled]="busy() || disabled()"
-      (confirmed)="returnRequested.emit()"
+      (confirmed)="actionRequested.emit(button.action)"
     />
   }
 </article>

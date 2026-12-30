@@ -44,6 +44,31 @@
     }
   </ul>
 
+  <h2>Returns to confirm</h2>
+  <ul>
+    @for (loan of groups.reported; track loan.id) {
+      <li>
+        <div>
+          <h3>{{ loan.itemTitle }}</h3>
+          <p>{{ loan.userName }} ({{ loan.userEmail }})</p>
+          <p [class.warning]="loan.overdue">
+            Reported {{ loan.statusSince | date: 'mediumDate' }} · Due
+            {{ loan.dueAt | date: 'mediumDate' }}
+          </p>
+        </div>
+        <div class="actions">
+          <app-confirm-button
+            [label]="busyIds().has(loan.id) ? 'Saving…' : 'Confirm return'"
+            [disabled]="busyIds().has(loan.id) || loansRequest.isLoading()"
+            (confirmed)="confirmReturn(loan.id)"
+          />
+        </div>
+      </li>
+    } @empty {
+      <li>No returns waiting</li>
+    }
+  </ul>
+
   <h2>On loan</h2>
   <ul>
     @for (loan of groups.overdue.concat(groups.active); track loan.id) {
@@ -54,6 +79,13 @@
           <p [class.warning]="loan.overdue">
             {{ loan.overdue ? 'Overdue since' : 'Due' }} {{ loan.dueAt | date: 'mediumDate' }}
           </p>
+        </div>
+        <div class="actions">
+          <app-confirm-button
+            [label]="busyIds().has(loan.id) ? 'Saving…' : 'Mark returned'"
+            [disabled]="busyIds().has(loan.id) || loansRequest.isLoading()"
+            (confirmed)="confirmReturn(loan.id)"
+          />
         </div>
       </li>
     } @empty {

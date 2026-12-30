@@ -13,8 +13,7 @@
             [loan]="loan"
             [busy]="busyIds().has(loan.id)"
             [disabled]="loansRequest.isLoading()"
-            (returnRequested)="returnLoan(loan.id)"
-            (cancelRequested)="cancel(loan.id)"
+            (actionRequested)="run(loan.id, $event)"
           />
         </li>
       }
@@ -29,8 +28,7 @@
             [loan]="loan"
             [busy]="busyIds().has(loan.id)"
             [disabled]="loansRequest.isLoading()"
-            (returnRequested)="returnLoan(loan.id)"
-            (cancelRequested)="cancel(loan.id)"
+            (actionRequested)="run(loan.id, $event)"
           />
         </li>
       }
@@ -45,14 +43,33 @@
             [loan]="loan"
             [busy]="busyIds().has(loan.id)"
             [disabled]="loansRequest.isLoading()"
-            (returnRequested)="returnLoan(loan.id)"
-            (cancelRequested)="cancel(loan.id)"
+            (actionRequested)="run(loan.id, $event)"
           />
         </li>
       }
     </ul>
   }
-  @if (!groups.reserved.length && !groups.overdue.length && !groups.active.length) {
+  @if (groups.reported.length) {
+    <h2>Waiting for confirmation</h2>
+    <ul>
+      @for (loan of groups.reported; track loan.id) {
+        <li>
+          <app-loan-row
+            [loan]="loan"
+            [busy]="busyIds().has(loan.id)"
+            [disabled]="loansRequest.isLoading()"
+            (actionRequested)="run(loan.id, $event)"
+          />
+        </li>
+      }
+    </ul>
+  }
+  @if (
+    !groups.reserved.length &&
+    !groups.overdue.length &&
+    !groups.active.length &&
+    !groups.reported.length
+  ) {
     <p>{{ groups.past.length ? 'Nothing on loan right now' : 'You have no loans yet' }}</p>
     <p><a routerLink="/catalog">Go to the catalog</a></p>
   }
