@@ -24,8 +24,17 @@ p {
   font-size: 0.875rem;
 }
 
-/* "Confirm?" stays under the mouse, where "Return" was */
-app-confirm-button {
-  flex-direction: row-reverse;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
   margin-left: auto;
+}
+
+/* "Confirm?" stays under the mouse, where the button was */
+app-confirm-button {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0.25rem;
 }

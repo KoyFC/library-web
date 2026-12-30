@@ -12,6 +12,8 @@ import { groupLoans } from './loan-groups';
 
 const MESSAGES: Partial<Record<LoanAction, string>> = {
   cancel: 'Reservation cancelled',
+  confirm_pickup: 'Thanks for confirming',
+  dispute_pickup: 'An admin will check it',
   report_return: 'Return reported, waiting for an admin',
   withdraw_report: 'Report withdrawn',
 };

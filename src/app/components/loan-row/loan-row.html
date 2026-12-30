@@ -16,7 +16,7 @@
           Cancelled {{ loan().statusSince | date: 'mediumDate' }}
         }
         @case ('rejected') {
-          Rejected {{ loan().statusSince | date: 'mediumDate' }} · {{ loan().reason }}
+          Rejected {{ loan().statusSince | date: 'mediumDate' }}
         }
         @case ('returned') {
           Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} · Returned
@@ -25,18 +25,37 @@
         @case ('return_reported') {
           Return reported {{ loan().statusSince | date: 'mediumDate' }} · Waiting for confirmation
         }
+        @case ('pickup_disputed') {
+          You said you did not get it · Waiting for an admin
+        }
+        @case ('return_disputed') {
+          The library has not received it · Under review
+        }
+        @case ('voided') {
+          Voided {{ loan().statusSince | date: 'mediumDate' }}
+        }
+        @case ('lost') {
+          Marked as lost {{ loan().statusSince | date: 'mediumDate' }}
+        }
         @default {
           Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} · Due
           {{ loan().dueAt | date: 'mediumDate' }}
         }
       }
+      @if (loan().reason) {
+        · {{ loan().reason }}
+      }
     </p>
   </div>
-  @if (button(); as button) {
-    <app-confirm-button
-      [label]="busy() ? 'Saving…' : button.label"
-      [disabled]="busy() || disabled()"
-      (confirmed)="actionRequested.emit(button.action)"
-    />
+  @if (buttons().length) {
+    <div class="actions">
+      @for (button of buttons(); track button.action) {
+        <app-confirm-button
+          [label]="busy() ? 'Saving…' : button.label"
+          [disabled]="busy() || disabled()"
+          (confirmed)="actionRequested.emit(button.action)"
+        />
+      }
+    </div>
   }
 </article>
