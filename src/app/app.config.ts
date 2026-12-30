@@ -12,6 +12,8 @@ import { AuthHttpRepository } from '#contexts/auth/infrastructure/auth.http.repo
 import { AuthRepository } from '#contexts/auth/infrastructure/auth.repository.contract';
 import { ItemHttpRepository } from '#contexts/items/infrastructure/item.http.repository';
 import { ItemRepository } from '#contexts/items/infrastructure/item.repository.contract';
+import { LoanHttpRepository } from '#contexts/loans/infrastructure/loan.http.repository';
+import { LoanRepository } from '#contexts/loans/infrastructure/loan.repository.contract';
 import { LoadCurrentUserUseCase } from '#contexts/users/application/usecases/load-current-user.usecase';
 import { UserHttpRepository } from '#contexts/users/infrastructure/user.http.repository';
 import { UserRepository } from '#contexts/users/infrastructure/user.repository.contract';
@@ -27,6 +29,7 @@ export const appConfig: ApplicationConfig = {
     { provide: AuthRepository, useClass: AuthHttpRepository },
     { provide: UserRepository, useClass: UserHttpRepository },
     { provide: ItemRepository, useClass: ItemHttpRepository },
+    { provide: LoanRepository, useClass: LoanHttpRepository },
     // Returns nothing, so the page does not wait for the API
     provideAppInitializer(() => {
       inject(LoadCurrentUserUseCase).execute();
