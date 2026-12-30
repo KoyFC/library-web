@@ -7,6 +7,7 @@ export type LoanStatus =
   | 'returned'
   | 'rejected'
   | 'cancelled'
+  | 'expired'
   | 'voided'
   | 'lost';
 
@@ -41,6 +42,8 @@ export type Loan = {
   // null unless it was returned
   returnedAt: Date | null;
   overdue: boolean;
+  // Deadline to pick it up, only while reserved
+  expiresAt: Date | null;
   // Why it was last changed, when the action asked
   reason: string | null;
   // The borrower can still say if they got it

@@ -29,6 +29,7 @@ describe('getBorrowBlockReason', () => {
     reason: null,
     pickupPending: false,
     needsReview: false,
+    expiresAt: null,
   };
 
   it('allows an item with copies left', () => {

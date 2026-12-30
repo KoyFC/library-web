@@ -14,12 +14,14 @@ export class LoanMapper implements Mapper<Loan, LoanDTO> {
       returnedAt,
       pickupPending,
       needsReview,
+      expiresAt,
       ...rest
     } = entity;
     return {
       ...rest,
       pickup_pending: pickupPending,
       needs_review: needsReview,
+      expires_at: expiresAt?.toISOString() ?? null,
       user_id: userId,
       item_id: itemId,
       item_title: itemTitle,
@@ -45,12 +47,14 @@ export class LoanMapper implements Mapper<Loan, LoanDTO> {
       returned_at,
       pickup_pending,
       needs_review,
+      expires_at,
       ...rest
     } = dto;
     return {
       ...rest,
       pickupPending: pickup_pending,
       needsReview: needs_review,
+      expiresAt: expires_at ? new Date(expires_at) : null,
       userId: user_id,
       itemId: item_id,
       itemTitle: item_title,

@@ -16,6 +16,7 @@ describe('groupLoans', () => {
     reason: null,
     pickupPending: false,
     needsReview: false,
+    expiresAt: null,
   };
 
   it('puts each loan in one group only', () => {

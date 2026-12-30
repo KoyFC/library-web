@@ -103,6 +103,7 @@ describe('Reserving', () => {
       reason: null,
       pickup_pending: false,
       needs_review: false,
+      expires_at: null,
       status_since: '2026-01-01T00:00:00.000Z',
       borrowed_at: null,
       due_at: null,
