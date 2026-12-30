@@ -3,6 +3,9 @@
   @if (session.isAuthenticated()) {
     <a routerLink="/catalog">Catalog</a>
     <a routerLink="/loans">My loans</a>
+    @if (session.isAdmin()) {
+      <a routerLink="/admin/loans">Manage loans</a>
+    }
   }
   <span class="spacer"></span>
   @if (session.user(); as user) {

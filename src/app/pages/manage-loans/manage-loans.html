@@ -1,0 +1,91 @@
+<h1>Manage loans</h1>
+
+@if (!session.isAdmin()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>Only admins can see this</p>
+} @else if (groups(); as groups) {
+  <h2>Waiting to be handed over</h2>
+  <ul>
+    @for (loan of groups.reserved; track loan.id) {
+      <li>
+        <div>
+          <h3>{{ loan.itemTitle }}</h3>
+          <p>{{ loan.userName }} ({{ loan.userEmail }})</p>
+          <p>Reserved {{ loan.statusSince | date: 'mediumDate' }}</p>
+          @if (lateUserIds().has(loan.userId)) {
+            <p class="warning">This member has overdue items</p>
+          }
+        </div>
+        @if (rejectingId() === loan.id) {
+          <app-reject-form
+            [disabled]="busyIds().has(loan.id)"
+            (rejected)="reject(loan.id, $event)"
+            (closed)="rejectingId.set(undefined)"
+          />
+        } @else {
+          <div class="actions">
+            <app-confirm-button
+              [label]="busyIds().has(loan.id) ? 'Saving…' : 'Hand over'"
+              [disabled]="busyIds().has(loan.id) || loansRequest.isLoading()"
+              (confirmed)="handOver(loan.id)"
+            />
+            <button
+              type="button"
+              [disabled]="busyIds().has(loan.id) || loansRequest.isLoading()"
+              (click)="rejectingId.set(loan.id)"
+            >
+              Reject…
+            </button>
+          </div>
+        }
+      </li>
+    } @empty {
+      <li>No reservations waiting</li>
+    }
+  </ul>
+
+  <h2>On loan</h2>
+  <ul>
+    @for (loan of groups.overdue.concat(groups.active); track loan.id) {
+      <li>
+        <div>
+          <h3>{{ loan.itemTitle }}</h3>
+          <p>{{ loan.userName }} ({{ loan.userEmail }})</p>
+          <p [class.warning]="loan.overdue">
+            {{ loan.overdue ? 'Overdue since' : 'Due' }} {{ loan.dueAt | date: 'mediumDate' }}
+          </p>
+        </div>
+      </li>
+    } @empty {
+      <li>Nothing on loan</li>
+    }
+  </ul>
+
+  @if (groups.past.length) {
+    <details>
+      <summary>History ({{ groups.past.length }})</summary>
+      <ul>
+        @for (loan of groups.past; track loan.id) {
+          <li>
+            <div>
+              <h3>{{ loan.itemTitle }}</h3>
+              <p>{{ loan.userName }} ({{ loan.userEmail }})</p>
+              <p>
+                {{ loan.status }} · {{ loan.statusSince | date: 'mediumDate' }}
+                @if (loan.status === 'rejected') {
+                  · {{ loan.reason }}
+                }
+              </p>
+            </div>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+} @else if (loansRequest.error()) {
+  <p>Could not load the loans</p>
+  <button type="button" (click)="loansRequest.reload()">Try again</button>
+} @else {
+  <p class="visually-hidden" role="status">Loading…</p>
+  <app-skeleton height="4rem" />
+}

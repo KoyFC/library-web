@@ -1,14 +1,14 @@
 import { Loan } from '#contexts/loans/domain/entities/loan.entity';
 
-export type LoanGroups = {
-  reserved: Loan[];
-  overdue: Loan[];
-  active: Loan[];
-  past: Loan[];
+export type LoanGroups<T extends Loan> = {
+  reserved: T[];
+  overdue: T[];
+  active: T[];
+  past: T[];
 };
 
 // Keeps the order of the API, newest first
-export function groupLoans(loans: Loan[]): LoanGroups {
+export function groupLoans<T extends Loan>(loans: T[]): LoanGroups<T> {
   const onLoan = loans.filter((loan) => loan.status === 'on_loan');
   return {
     reserved: loans.filter((loan) => loan.status === 'reserved'),
