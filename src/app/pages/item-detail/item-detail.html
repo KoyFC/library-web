@@ -18,6 +18,11 @@
         Not available
       }
     </p>
+    <app-confirm-button
+      [label]="borrowing() ? 'Borrowing…' : 'Borrow'"
+      [disabled]="borrowing() || itemRequest.isLoading()"
+      (confirmed)="borrow()"
+    />
   </article>
 } @else if (notFound()) {
   <p>This item does not exist</p>
