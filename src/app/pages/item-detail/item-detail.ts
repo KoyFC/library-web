@@ -2,6 +2,7 @@ import { Component, computed, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TYPE_LABELS } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
+import { getItemId } from '#app/routes/item-slug';
 import { SessionService } from '#app/services/session/session.service';
 import { FindItemUseCase } from '#contexts/items/application/usecases/find-item.usecase';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
@@ -13,8 +14,9 @@ import { ApiError } from '#contexts/shared/domain/errors/api.error';
   templateUrl: './item-detail.html',
 })
 export class ItemDetail {
-  // Filled from the :id of the URL
-  readonly id = input.required<string>();
+  // Filled from the :slug of the URL
+  readonly slug = input.required<string>();
+  private readonly id = computed(() => getItemId(this.slug()));
 
   private readonly findItemUseCase = inject(FindItemUseCase);
   protected readonly session = inject(SessionService);

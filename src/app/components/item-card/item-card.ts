@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { toItemSlug } from '#app/routes/item-slug';
 import { Item, ItemType } from '#contexts/items/domain/entities/item.entity';
 
 export const TYPE_LABELS: Record<ItemType, string> = { book: 'Book', game: 'Videogame' };
@@ -12,6 +13,8 @@ export const TYPE_LABELS: Record<ItemType, string> = { book: 'Book', game: 'Vide
 })
 export class ItemCard {
   readonly item = input.required<Item>();
+
+  protected readonly slug = computed(() => toItemSlug(this.item()));
 
   protected readonly typeLabel = computed(() => TYPE_LABELS[this.item().type]);
 
