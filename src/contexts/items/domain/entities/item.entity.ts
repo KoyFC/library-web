@@ -11,4 +11,6 @@ export type Item = {
   createdAt: Date;
   // null while the item is visible
   hiddenAt: Date | null;
+  // When the web got it, not part of the API
+  fetchedAt: Date;
 };

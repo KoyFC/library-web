@@ -4,7 +4,7 @@ import { Item } from '#contexts/items/domain/entities/item.entity';
 
 export class ItemMapper implements Mapper<Item, ItemDTO> {
   toDTO(entity: Item): ItemDTO {
-    const { totalCopies, availableCopies, createdAt, hiddenAt, ...rest } = entity;
+    const { totalCopies, availableCopies, createdAt, hiddenAt, fetchedAt, ...rest } = entity;
     return {
       ...rest,
       total_copies: totalCopies,
@@ -22,6 +22,7 @@ export class ItemMapper implements Mapper<Item, ItemDTO> {
       availableCopies: available_copies,
       createdAt: new Date(created_at),
       hiddenAt: hidden_at ? new Date(hidden_at) : null,
+      fetchedAt: new Date(),
     };
   }
 }
