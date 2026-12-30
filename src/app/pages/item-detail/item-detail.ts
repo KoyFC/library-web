@@ -12,6 +12,7 @@ import { FindItemUseCase } from '#contexts/items/application/usecases/find-item.
 import { Item } from '#contexts/items/domain/entities/item.entity';
 import { FindMyLoansUseCase } from '#contexts/loans/application/usecases/find-my-loans.usecase';
 import { ReserveItemUseCase } from '#contexts/loans/application/usecases/reserve-item.usecase';
+import { isOpenLoan } from '#contexts/loans/domain/entities/loan.entity';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
 import { getBorrowBlockReason } from './borrow-block-reason';
 
@@ -86,10 +87,7 @@ export class ItemDetail {
 
   // Your reservation or loan of this item, if you have it now
   protected readonly currentLoan = computed(() =>
-    this.myLoans().find(
-      (loan) =>
-        (loan.status === 'reserved' || loan.status === 'on_loan') && loan.itemId === this.id(),
-    ),
+    this.myLoans().find((loan) => isOpenLoan(loan) && loan.itemId === this.id()),
   );
 
   // A malformed id gets 400, a missing item 404

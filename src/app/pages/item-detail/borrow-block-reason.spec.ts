@@ -39,6 +39,8 @@ describe('getBorrowBlockReason', () => {
     expect(getBorrowBlockReason(item, [{ ...loan, itemId: item.id }])).toContain('already');
     const reserved: Loan = { ...loan, itemId: item.id, status: 'reserved' };
     expect(getBorrowBlockReason(item, [reserved])).toContain('reserved');
+    const reported: Loan = { ...loan, itemId: item.id, status: 'return_reported' };
+    expect(getBorrowBlockReason(item, [reported])).toContain('on loan');
     expect(getBorrowBlockReason(item, [{ ...loan, overdue: true }])).toContain('overdue');
     expect(getBorrowBlockReason({ ...item, hiddenAt: new Date() }, [])).toContain('hidden');
     expect(getBorrowBlockReason({ ...item, availableCopies: 0 }, [])).toContain('no copies');

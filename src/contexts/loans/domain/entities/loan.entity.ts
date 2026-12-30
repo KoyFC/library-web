@@ -1,7 +1,9 @@
-export type LoanStatus = 'reserved' | 'on_loan' | 'returned' | 'rejected' | 'cancelled';
+export type LoanStatus =
+  'reserved' | 'on_loan' | 'return_reported' | 'returned' | 'rejected' | 'cancelled';
 
 // What can be asked for with POST /loans/:id/actions
-export type LoanAction = 'cancel' | 'hand_over' | 'reject';
+export type LoanAction =
+  'cancel' | 'hand_over' | 'reject' | 'report_return' | 'withdraw_report' | 'confirm_return';
 
 export type Loan = {
   id: string;
@@ -23,3 +25,8 @@ export type Loan = {
 
 // For admins, who need to know who to give the item to
 export type LoanWithUser = Loan & { userName: string; userEmail: string };
+
+// Not finished yet: reserved, on loan or waiting for the return to be confirmed
+export function isOpenLoan({ status }: Loan): boolean {
+  return status === 'reserved' || status === 'on_loan' || status === 'return_reported';
+}

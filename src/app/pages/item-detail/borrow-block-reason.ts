@@ -1,9 +1,9 @@
 import { Item } from '#contexts/items/domain/entities/item.entity';
-import { Loan } from '#contexts/loans/domain/entities/loan.entity';
+import { isOpenLoan, Loan } from '#contexts/loans/domain/entities/loan.entity';
 
 // Why the item can not be reserved, in the order the API checks. undefined if it can
 export function getBorrowBlockReason(item: Item, myLoans: Loan[]): string | undefined {
-  const open = myLoans.filter((loan) => loan.status === 'reserved' || loan.status === 'on_loan');
+  const open = myLoans.filter(isOpenLoan);
   const sameItem = open.find((loan) => loan.itemId === item.id);
 
   if (sameItem?.status === 'reserved') return 'You already have this item reserved';

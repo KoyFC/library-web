@@ -19,10 +19,12 @@ describe('groupLoans', () => {
   it('puts each loan in one group only', () => {
     const late: Loan = { ...loan, id: 'late', overdue: true };
     const reserved: Loan = { ...loan, id: 'reserved', status: 'reserved' };
+    const reported: Loan = { ...loan, id: 'reported', status: 'return_reported' };
     const returned: Loan = { ...loan, id: 'returned', status: 'returned' };
 
-    expect(groupLoans([loan, late, reserved, returned])).toEqual({
+    expect(groupLoans([loan, late, reserved, reported, returned])).toEqual({
       reserved: [reserved],
+      reported: [reported],
       overdue: [late],
       active: [loan],
       past: [returned],
