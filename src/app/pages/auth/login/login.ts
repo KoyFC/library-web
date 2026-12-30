@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TextInput } from '#app/components/forms/text-input/text-input';
+import { getReturnUrl } from '#app/routes/return-url';
 import { ToastService } from '#app/services/toast/toast.service';
 import { LoginUseCase } from '#contexts/auth/application/usecases/login.usecase';
 import { Credentials } from '#contexts/auth/domain/entities/credentials.entity';
@@ -39,7 +40,8 @@ export class Login {
       try {
         await this.loginUseCase.execute(this.loginModel());
         this.toastService.showSuccess('Logged in successfully');
-        await this.router.navigate(['/catalog']);
+        const returnUrl = getReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+        await this.router.navigateByUrl(returnUrl ?? '/catalog');
       } catch (error) {
         this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');
       }

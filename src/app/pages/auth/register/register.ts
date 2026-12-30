@@ -8,8 +8,9 @@ import {
   required,
   submit,
 } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TextInput } from '#app/components/forms/text-input/text-input';
+import { getReturnUrl } from '#app/routes/return-url';
 import { ToastService } from '#app/services/toast/toast.service';
 import { RegisterUseCase } from '#contexts/auth/application/usecases/register.usecase';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
@@ -22,6 +23,7 @@ import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
 })
 export class Register {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly registerUseCase = inject(RegisterUseCase);
   private readonly toastService = inject(ToastService);
 
@@ -49,7 +51,12 @@ export class Register {
         const loggedIn = await this.registerUseCase.execute(this.registerModel());
         // The use case already shows its own toasts when the login fails
         if (loggedIn) this.toastService.showSuccess('Account created successfully');
-        await this.router.navigate([loggedIn ? '/catalog' : '/auth/login']);
+        if (loggedIn) {
+          const returnUrl = getReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+          await this.router.navigateByUrl(returnUrl ?? '/catalog');
+        } else {
+          await this.router.navigate(['/auth/login'], { queryParamsHandling: 'preserve' });
+        }
       } catch (error) {
         this.errorMessage.set(error instanceof ApiError ? error.message : 'Something went wrong');
       }
