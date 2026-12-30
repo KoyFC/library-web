@@ -16,4 +16,9 @@ export class LoanHttpRepository extends LoanRepository {
       abortSignal,
     );
   }
+
+  // No abortSignal: cancelling a POST does not undo it
+  override borrow(itemId: string): Promise<LoanDTO> {
+    return sendRequest(this.http.post<LoanDTO>(this.url, { item_id: itemId }, { timeout: 20_000 }));
+  }
 }

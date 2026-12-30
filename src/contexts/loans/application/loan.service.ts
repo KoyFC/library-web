@@ -12,4 +12,8 @@ export class LoanService {
     const loans = await this.repository.findMyLoans(abortSignal);
     return loans.map((dto) => this.mapper.toEntity(dto));
   }
+
+  async borrow(itemId: string): Promise<Loan> {
+    return this.mapper.toEntity(await this.repository.borrow(itemId));
+  }
 }
