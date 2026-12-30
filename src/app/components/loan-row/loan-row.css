@@ -1,4 +1,9 @@
 article {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
   padding: 0.75rem 1rem;
   border: 1px solid #ddd;
   border-radius: 4px;

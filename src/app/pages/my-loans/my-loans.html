@@ -8,7 +8,14 @@
     <h2 class="overdue">Overdue</h2>
     <ul>
       @for (loan of groups.overdue; track loan.id) {
-        <li><app-loan-row [loan]="loan" /></li>
+        <li>
+          <app-loan-row
+            [loan]="loan"
+            [returning]="returningIds().has(loan.id)"
+            [disabled]="loansRequest.isLoading()"
+            (returnRequested)="returnLoan(loan.id)"
+          />
+        </li>
       }
     </ul>
   }
@@ -16,7 +23,14 @@
     <h2>Active</h2>
     <ul>
       @for (loan of groups.active; track loan.id) {
-        <li><app-loan-row [loan]="loan" /></li>
+        <li>
+          <app-loan-row
+            [loan]="loan"
+            [returning]="returningIds().has(loan.id)"
+            [disabled]="loansRequest.isLoading()"
+            (returnRequested)="returnLoan(loan.id)"
+          />
+        </li>
       }
     </ul>
   }

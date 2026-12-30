@@ -1,17 +1,26 @@
 <article>
-  <h3>
-    @if (slug()) {
-      <a [routerLink]="['/catalog', slug()]">{{ loan().itemTitle }}</a>
-    } @else {
-      {{ loan().itemTitle }}
-    }
-  </h3>
-  <p>
-    Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} ·
-    @if (loan().returnedAt) {
-      Returned {{ loan().returnedAt | date: 'mediumDate' }}
-    } @else {
-      Due {{ loan().dueAt | date: 'mediumDate' }}
-    }
-  </p>
+  <div>
+    <h3>
+      @if (slug()) {
+        <a [routerLink]="['/catalog', slug()]">{{ loan().itemTitle }}</a>
+      } @else {
+        {{ loan().itemTitle }}
+      }
+    </h3>
+    <p>
+      Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} ·
+      @if (loan().returnedAt) {
+        Returned {{ loan().returnedAt | date: 'mediumDate' }}
+      } @else {
+        Due {{ loan().dueAt | date: 'mediumDate' }}
+      }
+    </p>
+  </div>
+  @if (!loan().returnedAt) {
+    <app-confirm-button
+      [label]="returning() ? 'Returning…' : 'Return'"
+      [disabled]="returning() || disabled()"
+      (confirmed)="returnRequested.emit()"
+    />
+  }
 </article>
