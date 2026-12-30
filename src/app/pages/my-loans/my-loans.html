@@ -4,6 +4,22 @@
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
 } @else if (groups(); as groups) {
+  @if (groups.reserved.length) {
+    <h2>Reserved</h2>
+    <ul>
+      @for (loan of groups.reserved; track loan.id) {
+        <li>
+          <app-loan-row
+            [loan]="loan"
+            [busy]="busyIds().has(loan.id)"
+            [disabled]="loansRequest.isLoading()"
+            (returnRequested)="returnLoan(loan.id)"
+            (cancelRequested)="cancel(loan.id)"
+          />
+        </li>
+      }
+    </ul>
+  }
   @if (groups.overdue.length) {
     <h2 class="overdue">Overdue</h2>
     <ul>
@@ -11,9 +27,10 @@
         <li>
           <app-loan-row
             [loan]="loan"
-            [returning]="returningIds().has(loan.id)"
+            [busy]="busyIds().has(loan.id)"
             [disabled]="loansRequest.isLoading()"
             (returnRequested)="returnLoan(loan.id)"
+            (cancelRequested)="cancel(loan.id)"
           />
         </li>
       }
@@ -26,23 +43,24 @@
         <li>
           <app-loan-row
             [loan]="loan"
-            [returning]="returningIds().has(loan.id)"
+            [busy]="busyIds().has(loan.id)"
             [disabled]="loansRequest.isLoading()"
             (returnRequested)="returnLoan(loan.id)"
+            (cancelRequested)="cancel(loan.id)"
           />
         </li>
       }
     </ul>
   }
-  @if (!groups.overdue.length && !groups.active.length) {
-    <p>{{ groups.returned.length ? 'Nothing on loan right now' : 'You have no loans yet' }}</p>
+  @if (!groups.reserved.length && !groups.overdue.length && !groups.active.length) {
+    <p>{{ groups.past.length ? 'Nothing on loan right now' : 'You have no loans yet' }}</p>
     <p><a routerLink="/catalog">Go to the catalog</a></p>
   }
-  @if (groups.returned.length) {
+  @if (groups.past.length) {
     <details>
-      <summary>Returned ({{ groups.returned.length }})</summary>
+      <summary>History ({{ groups.past.length }})</summary>
       <ul>
-        @for (loan of groups.returned; track loan.id) {
+        @for (loan of groups.past; track loan.id) {
           <li><app-loan-row [loan]="loan" /></li>
         }
       </ul>

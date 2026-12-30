@@ -8,18 +8,37 @@
       }
     </h3>
     <p>
-      Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} ·
-      @if (loan().returnedAt) {
-        Returned {{ loan().returnedAt | date: 'mediumDate' }}
-      } @else {
-        Due {{ loan().dueAt | date: 'mediumDate' }}
+      @switch (loan().status) {
+        @case ('reserved') {
+          Reserved {{ loan().statusSince | date: 'mediumDate' }} · Waiting to be handed over
+        }
+        @case ('cancelled') {
+          Cancelled {{ loan().statusSince | date: 'mediumDate' }}
+        }
+        @case ('rejected') {
+          Rejected {{ loan().statusSince | date: 'mediumDate' }}
+        }
+        @case ('returned') {
+          Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} · Returned
+          {{ loan().returnedAt | date: 'mediumDate' }}
+        }
+        @default {
+          Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} · Due
+          {{ loan().dueAt | date: 'mediumDate' }}
+        }
       }
     </p>
   </div>
-  @if (!loan().returnedAt) {
+  @if (loan().status === 'reserved') {
     <app-confirm-button
-      [label]="returning() ? 'Returning…' : 'Return'"
-      [disabled]="returning() || disabled()"
+      [label]="busy() ? 'Cancelling…' : 'Cancel'"
+      [disabled]="busy() || disabled()"
+      (confirmed)="cancelRequested.emit()"
+    />
+  } @else if (loan().status === 'on_loan') {
+    <app-confirm-button
+      [label]="busy() ? 'Returning…' : 'Return'"
+      [disabled]="busy() || disabled()"
       (confirmed)="returnRequested.emit()"
     />
   }

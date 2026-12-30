@@ -16,13 +16,15 @@ describe('groupLoans', () => {
   };
 
   it('puts each loan in one group only', () => {
-    const late = { ...loan, id: 'late', overdue: true };
-    const returned = { ...loan, id: 'returned', returnedAt: new Date('2026-01-10') };
+    const late: Loan = { ...loan, id: 'late', overdue: true };
+    const reserved: Loan = { ...loan, id: 'reserved', status: 'reserved' };
+    const returned: Loan = { ...loan, id: 'returned', status: 'returned' };
 
-    expect(groupLoans([loan, late, returned])).toEqual({
+    expect(groupLoans([loan, late, reserved, returned])).toEqual({
+      reserved: [reserved],
       overdue: [late],
       active: [loan],
-      returned: [returned],
+      past: [returned],
     });
   });
 });

@@ -13,9 +13,10 @@ import { Loan } from '#contexts/loans/domain/entities/loan.entity';
 })
 export class LoanRow {
   readonly loan = input.required<Loan>();
-  readonly returning = input(false);
+  readonly busy = input(false);
   readonly disabled = input(false);
   readonly returnRequested = output<void>();
+  readonly cancelRequested = output<void>();
 
   // A deleted item has no page to link to
   protected readonly slug = computed(() => {
