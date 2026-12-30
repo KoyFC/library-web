@@ -90,10 +90,9 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 
 ## Next steps
 
-1. **Reservations**: members reserve, an admin hands the item over and marks it as returned, with who did it and why it was rejected. Includes every loan, with filters. Today members borrow and return by themselves, which does not match physical items
-2. **Digital items**: actions when an item is borrowed, like emailing a secure link to its content
-3. **Admin**: create, edit, hide, restore and delete items
-4. **Admin**: list, create and edit users
-5. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
+1. **Reservations**: members reserve, an admin hands the item over and marks it as returned, with who did it and why it was rejected. Includes every loan, with filters. Today members borrow and return by themselves, which does not match physical items. Leave the code ready for actions when an item is handed over, like emailing a secure link to digital content
+2. **Admin**: create, edit, hide, restore and delete items
+3. **Admin**: list, create and edit users
+4. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
 Missing in the API: deleting users, editing your own profile, and paginated lists for users and loans
