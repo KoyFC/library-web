@@ -101,6 +101,8 @@ describe('Reserving', () => {
       item_title: 'Dune',
       status: 'reserved',
       reason: null,
+      pickup_pending: false,
+      needs_review: false,
       status_since: '2026-01-01T00:00:00.000Z',
       borrowed_at: null,
       due_at: null,

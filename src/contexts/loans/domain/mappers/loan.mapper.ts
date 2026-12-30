@@ -4,10 +4,22 @@ import { Loan, LoanWithUser } from '#contexts/loans/domain/entities/loan.entity'
 
 export class LoanMapper implements Mapper<Loan, LoanDTO> {
   toDTO(entity: Loan): LoanDTO {
-    const { userId, itemId, itemTitle, statusSince, borrowedAt, dueAt, returnedAt, ...rest } =
-      entity;
+    const {
+      userId,
+      itemId,
+      itemTitle,
+      statusSince,
+      borrowedAt,
+      dueAt,
+      returnedAt,
+      pickupPending,
+      needsReview,
+      ...rest
+    } = entity;
     return {
       ...rest,
+      pickup_pending: pickupPending,
+      needs_review: needsReview,
       user_id: userId,
       item_id: itemId,
       item_title: itemTitle,
@@ -31,10 +43,14 @@ export class LoanMapper implements Mapper<Loan, LoanDTO> {
       borrowed_at,
       due_at,
       returned_at,
+      pickup_pending,
+      needs_review,
       ...rest
     } = dto;
     return {
       ...rest,
+      pickupPending: pickup_pending,
+      needsReview: needs_review,
       userId: user_id,
       itemId: item_id,
       itemTitle: item_title,

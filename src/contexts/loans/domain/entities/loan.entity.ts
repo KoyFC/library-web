@@ -1,9 +1,31 @@
 export type LoanStatus =
-  'reserved' | 'on_loan' | 'return_reported' | 'returned' | 'rejected' | 'cancelled';
+  | 'reserved'
+  | 'on_loan'
+  | 'pickup_disputed'
+  | 'return_reported'
+  | 'return_disputed'
+  | 'returned'
+  | 'rejected'
+  | 'cancelled'
+  | 'voided'
+  | 'lost';
 
 // What can be asked for with POST /loans/:id/actions
 export type LoanAction =
-  'cancel' | 'hand_over' | 'reject' | 'report_return' | 'withdraw_report' | 'confirm_return';
+  | 'cancel'
+  | 'hand_over'
+  | 'reject'
+  | 'confirm_pickup'
+  | 'dispute_pickup'
+  | 'keep_loan'
+  | 'void_loan'
+  | 'report_return'
+  | 'withdraw_report'
+  | 'confirm_return'
+  | 'not_received'
+  | 'not_returned'
+  | 'mark_lost'
+  | 'mark_found';
 
 export type Loan = {
   id: string;
@@ -19,14 +41,26 @@ export type Loan = {
   // null unless it was returned
   returnedAt: Date | null;
   overdue: boolean;
-  // Why it was rejected
+  // Why it was last changed, when the action asked
   reason: string | null;
+  // The borrower can still say if they got it
+  pickupPending: boolean;
+  // Disagreement, or a return nobody answered
+  needsReview: boolean;
 };
 
 // For admins, who need to know who to give the item to
 export type LoanWithUser = Loan & { userName: string; userEmail: string };
 
-// Not finished yet: reserved, on loan or waiting for the return to be confirmed
+// Not finished yet: it takes a place in the limit and one per item
+const OPEN_STATUSES: LoanStatus[] = [
+  'reserved',
+  'on_loan',
+  'pickup_disputed',
+  'return_reported',
+  'return_disputed',
+];
+
 export function isOpenLoan({ status }: Loan): boolean {
-  return status === 'reserved' || status === 'on_loan' || status === 'return_reported';
+  return OPEN_STATUSES.includes(status);
 }
