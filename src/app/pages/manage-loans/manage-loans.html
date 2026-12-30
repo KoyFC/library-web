@@ -51,6 +51,9 @@
           {{ loan.statusSince | date: 'mediumDate' }}
         }
       }
+      @if (loan.expiresAt) {
+        · expires {{ loan.expiresAt | date: 'medium' }}
+      }
       @if (loan.dueAt && loan.status !== 'returned') {
         · due {{ loan.dueAt | date: 'mediumDate' }}
       }

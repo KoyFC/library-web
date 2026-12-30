@@ -10,10 +10,13 @@
     <p>
       @switch (loan().status) {
         @case ('reserved') {
-          Reserved {{ loan().statusSince | date: 'mediumDate' }} · Waiting to be handed over
+          Reserved · Pick it up before {{ loan().expiresAt | date: 'medium' }}
         }
         @case ('cancelled') {
           Cancelled {{ loan().statusSince | date: 'mediumDate' }}
+        }
+        @case ('expired') {
+          Reservation expired {{ loan().statusSince | date: 'mediumDate' }}
         }
         @case ('rejected') {
           Rejected {{ loan().statusSince | date: 'mediumDate' }}
