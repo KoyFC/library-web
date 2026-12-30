@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { Item, ItemType } from '#contexts/items/domain/entities/item.entity';
 
-const TYPE_LABELS: Record<ItemType, string> = { book: 'Book', game: 'Videogame' };
+export const TYPE_LABELS: Record<ItemType, string> = { book: 'Book', game: 'Videogame' };
 
 @Component({
   selector: 'app-item-card',
