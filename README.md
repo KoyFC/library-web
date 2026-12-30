@@ -37,8 +37,10 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 - Register, log in and log out
 - Keep the session alive: send the access token, renew it when it expires and load the current user
 - Catalog of books and videogames with search, type and availability filters, sorting and pages, only for logged-in users
-- A page for each item, to borrow it
-- "My loans", to see what you have and return it
+- A page for each item, to reserve it
+- "My loans", to see what you have, cancel a reservation and report a return
+- "Manage loans" for admins: hand over, reject, confirm returns, settle disputes and mark items as lost, with filters
+- After logging in, the page you were trying to open
 - Show API errors and successful log ins and sign ups in toasts, and reuse the same `TextInput` in every form
 
 ## Catalog
@@ -51,7 +53,7 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 - A new query cancels the previous request, so an old answer never replaces a new one
 - While the API answers, the page shows a preview made from what it already has, including the last 10 answers, and skeletons for what can still arrive (`catalog-preview.ts`)
 - The page is loaded again when you come back to the tab. If that fails, the last list stays on screen
-- The last answers are kept while the web is open (`catalog-cache.service.ts`), so going back to the catalog shows the list at once, at the same scroll position. They are dropped when the user changes, and after borrowing or returning
+- The last answers are kept while the web is open (`catalog-cache.service.ts`), so going back to the catalog shows the list at once, at the same scroll position. They are dropped when the user changes, and after any action on a loan
 - The whole card is a link to the item
 
 ## Item page
@@ -64,10 +66,13 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 
 ## Loans
 
-- "Borrow" and "Return" ask for a second click. A double click does not confirm, and only one request is sent
-- "Borrow" is disabled, with the reason, when you already have the item, you have an overdue loan, the item is hidden or there are no copies left. The web does not know the maximum number of loans, so the API reports it with a toast
+A member reserves, an admin hands the item over, the member reports the return and an admin confirms it. The rules, and why, are in the [API README](https://github.com/KoyFC/library-api#reservations-and-returns)
+
+- Every button asks for a second click, or for a reason. A double click does not confirm, and only one request is sent
+- "Reserve" is disabled, with the reason, when you already have the item, you have an overdue loan, the item is hidden or there are no copies left. The web does not know the maximum number of loans or the waiting time, so the API reports them with a toast
 - After an error, the data is asked for again
-- "My loans" (`/loans`) shows overdue and active loans, and the returned ones folded. The API decides what is overdue
+- "My loans" (`/loans`) shows reservations, overdue and active loans, what is waiting for an admin, and the history folded. The API decides what is overdue
+- "Manage loans" (`/admin/loans`) is only for admins. The web hides it, and the API checks the role on every request. It loads every loan and filters them in the browser
 - A loan of a deleted item keeps its title, with no link
 
 ## Session
@@ -77,6 +82,8 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 - Each refresh token works only once, so every change to the saved session happens inside a lock shared by all tabs (`navigator.locks`)
 - Only a 401 from `/auth/refresh` ends the session. A network failure keeps it
 - `navigator.locks` needs HTTPS or `localhost`, so opening the web through a local network IP does not work
+
+A visitor who opens a page that needs a session goes to the login, which remembers it in `returnUrl` and opens it afterwards. Only addresses of this web are accepted
 
 ## Errors
 
@@ -90,9 +97,9 @@ The session is saved in `localStorage`, under `library.session`. The access toke
 
 ## Next steps
 
-1. **Reservations**: members reserve, an admin hands the item over and marks it as returned, with who did it and why it was rejected. Includes every loan, with filters. Today members borrow and return by themselves, which does not match physical items. Leave the code ready for actions when an item is handed over, like emailing a secure link to digital content
-2. **Admin**: create, edit, hide, restore and delete items
-3. **Admin**: list, create and edit users
+1. **Admin**: create, edit, hide, restore and delete items
+2. **Admin**: list, create and edit users
+3. **Admin**: a separate admin panel
 4. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
 Missing in the API: deleting users, editing your own profile, and paginated lists for users and loans
