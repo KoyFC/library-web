@@ -1,9 +1,11 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Item, ItemType } from '#contexts/items/domain/entities/item.entity';
 
 export const TYPE_LABELS: Record<ItemType, string> = { book: 'Book', game: 'Videogame' };
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-item-card',
   styleUrl: './item-card.css',
   templateUrl: './item-card.html',

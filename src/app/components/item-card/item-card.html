@@ -1,6 +1,6 @@
 <article>
   <p class="type">{{ typeLabel() }}</p>
-  <h2>{{ item().title }}</h2>
+  <h2><a [routerLink]="['/catalog', item().id]">{{ item().title }}</a></h2>
   <p class="creator">{{ item().creator }}</p>
   @if (item().description) {
     <p class="description">{{ item().description }}</p>
