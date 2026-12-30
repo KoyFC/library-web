@@ -16,6 +16,8 @@ export class SessionService {
   readonly currentSession = this.session.asReadonly();
   readonly user = computed(() => this.session()?.user);
   readonly isAuthenticated = computed(() => !!this.session());
+  // Only to show or hide things, the API checks the role again
+  readonly isAdmin = computed(() => this.user()?.role === 'admin');
 
   constructor() {
     // Fires when another tab logs in or out
