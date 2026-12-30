@@ -198,6 +198,8 @@ export class Catalog {
       relativeTo: this.route,
       queryParams: toUrlParams(filters, page),
       replaceUrl,
+      // Changing a filter must not jump to the top of the page
+      scroll: replaceUrl ? 'manual' : 'after-transition',
     });
   }
 }

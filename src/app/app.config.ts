@@ -5,7 +5,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { authInterceptor } from '#app/interceptors/auth.interceptor';
 import { errorsInterceptor } from '#app/interceptors/errors.interceptor';
 import { AuthHttpRepository } from '#contexts/auth/infrastructure/auth.http.repository';
@@ -23,7 +23,12 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     // Route params like :id arrive as component inputs
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      // New pages start at the top, and going back returns to where you were
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+    ),
     // The first one sees errors last, after authInterceptor has tried to renew the session
     provideHttpClient(withInterceptors([errorsInterceptor, authInterceptor])),
     { provide: AuthRepository, useClass: AuthHttpRepository },
