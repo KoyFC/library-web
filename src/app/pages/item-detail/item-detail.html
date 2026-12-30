@@ -11,13 +11,18 @@
     @if (item.description) {
       <p>{{ item.description }}</p>
     }
-    <p class="availability" [class.unavailable]="item.availableCopies === 0">
-      @if (item.availableCopies > 0) {
-        {{ item.availableCopies }} of {{ item.totalCopies }} available
-      } @else {
-        Not available
-      }
-    </p>
+    @if (itemRequest.hasValue()) {
+      <p class="availability" [class.unavailable]="item.availableCopies === 0">
+        @if (item.availableCopies > 0) {
+          {{ item.availableCopies }} of {{ item.totalCopies }} available
+        } @else {
+          Not available
+        }
+      </p>
+    } @else {
+      <!-- A saved number of copies may be old -->
+      <app-skeleton width="8rem" height="1.5rem" />
+    }
     <app-confirm-button
       [label]="borrowing() ? 'Borrowing…' : 'Borrow'"
       [disabled]="borrowing() || itemRequest.isLoading()"

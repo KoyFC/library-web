@@ -5,12 +5,16 @@ import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
 import { TYPE_LABELS } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { getItemId } from '#app/routes/item-slug';
+import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';
 import { FindItemUseCase } from '#contexts/items/application/usecases/find-item.usecase';
 import { Item } from '#contexts/items/domain/entities/item.entity';
 import { BorrowItemUseCase } from '#contexts/loans/application/usecases/borrow-item.usecase';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
+
+// How long an item from the catalog is good enough to not ask again
+const FRESH_ITEM_MS = 30_000;
 
 @Component({
   imports: [ConfirmButton, RouterLink, Skeleton],
@@ -27,12 +31,21 @@ export class ItemDetail {
   private readonly location = inject(Location);
   private readonly borrowItemUseCase = inject(BorrowItemUseCase);
   private readonly toastService = inject(ToastService);
+  private readonly catalogCache = inject(CatalogCacheService);
   protected readonly session = inject(SessionService);
   protected readonly typeLabels = TYPE_LABELS;
 
+  // Only the first load can skip the API, a reload always asks
+  private canUseSavedItem = true;
+
   protected readonly itemRequest = resource({
     params: () => this.id(),
-    loader: ({ params: id, abortSignal }) => this.findItemUseCase.execute({ id, abortSignal }),
+    loader: async ({ params: id, abortSignal }) => {
+      const saved = this.canUseSavedItem ? this.savedItem() : undefined;
+      this.canUseSavedItem = false;
+      if (saved && Date.now() - new Date(saved.fetchedAt).getTime() < FRESH_ITEM_MS) return saved;
+      return this.findItemUseCase.execute({ id, abortSignal });
+    },
   });
 
   protected readonly borrowing = signal(false);
@@ -67,6 +80,10 @@ export class ItemDetail {
       this.itemRequest.value.update(
         (item) => item && { ...item, availableCopies: item.availableCopies - 1 },
       );
+      // The saved copies are old now, here and in the catalog
+      this.catalogCache.clear();
+      const state = this.location.getState() as object;
+      this.location.replaceState(this.location.path(), '', { ...state, item: undefined });
       this.toastService.showSuccess('Item borrowed');
     } catch {
       // The toast is already on screen. Our data may be old, so ask again
