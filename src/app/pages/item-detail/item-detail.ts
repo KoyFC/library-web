@@ -23,6 +23,7 @@ const FRESH_ITEM_MS = 30_000;
   selector: 'app-item-detail',
   styleUrl: './item-detail.css',
   templateUrl: './item-detail.html',
+  host: { '(document:visibilitychange)': 'reloadWhenVisible()' },
 })
 export class ItemDetail {
   // Filled from the :slug of the URL
@@ -91,6 +92,15 @@ export class ItemDetail {
     const error = this.itemRequest.error();
     return error instanceof ApiError && (error.status === 400 || error.status === 404);
   });
+
+  // Copies and loans may have changed while the tab was in the background
+  protected reloadWhenVisible(): void {
+    if (document.visibilityState !== 'visible' || !this.session.isAuthenticated()) return;
+    // A reload during a borrow could count the new loan twice
+    if (this.borrowing()) return;
+    this.itemRequest.reload();
+    this.loansRequest.reload();
+  }
 
   protected async borrow(): Promise<void> {
     // Set before any await, so a second call finds it already true
