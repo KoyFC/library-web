@@ -1,0 +1,5 @@
+<form novalidate (submit)="handleSubmit($event)">
+  <app-text-input label="Reason" [formField]="reasonForm.reason" />
+  <button type="submit" [disabled]="disabled()">{{ submitLabel() }}</button>
+  <button type="button" (click)="closed.emit()">Back</button>
+</form>
