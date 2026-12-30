@@ -7,5 +7,4 @@ export abstract class LoanRepository {
   abstract runAction(id: string, action: LoanAction, reason?: string): Promise<LoanDTO>;
   // Every user's loans, only for admins
   abstract findAll(abortSignal?: AbortSignal): Promise<LoanWithUserDTO[]>;
-  abstract returnLoan(id: string): Promise<LoanDTO>;
 }
