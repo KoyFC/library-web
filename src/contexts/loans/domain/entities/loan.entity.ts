@@ -17,4 +17,6 @@ export type Loan = {
   // null unless it was returned
   returnedAt: Date | null;
   overdue: boolean;
+  // Why it was rejected
+  reason: string | null;
 };

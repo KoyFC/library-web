@@ -16,7 +16,7 @@
           Cancelled {{ loan().statusSince | date: 'mediumDate' }}
         }
         @case ('rejected') {
-          Rejected {{ loan().statusSince | date: 'mediumDate' }}
+          Rejected {{ loan().statusSince | date: 'mediumDate' }} · {{ loan().reason }}
         }
         @case ('returned') {
           Borrowed {{ loan().borrowedAt | date: 'mediumDate' }} · Returned

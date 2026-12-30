@@ -11,4 +11,5 @@ export type LoanDTO = {
   due_at: string | null;
   returned_at: string | null;
   overdue: boolean;
+  reason: string | null;
 };

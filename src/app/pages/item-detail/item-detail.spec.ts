@@ -100,6 +100,7 @@ describe('Reserving', () => {
       item_id: id,
       item_title: 'Dune',
       status: 'reserved',
+      reason: null,
       status_since: '2026-01-01T00:00:00.000Z',
       borrowed_at: null,
       due_at: null,

@@ -13,6 +13,7 @@ describe('groupLoans', () => {
     dueAt: new Date('2026-01-15'),
     returnedAt: null,
     overdue: false,
+    reason: null,
   };
 
   it('puts each loan in one group only', () => {

@@ -26,6 +26,7 @@ describe('getBorrowBlockReason', () => {
     dueAt: new Date(),
     returnedAt: null,
     overdue: false,
+    reason: null,
   };
 
   it('allows an item with copies left', () => {
