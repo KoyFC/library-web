@@ -1,4 +1,5 @@
 import { inject, Service } from '@angular/core';
+import { Item } from '#contexts/items/domain/entities/item.entity';
 import { ItemPage } from '#contexts/items/domain/entities/item-page.entity';
 import { ItemQuery } from '#contexts/items/domain/entities/item-filters.entity';
 import { ItemMapper } from '#contexts/items/domain/mappers/item.mapper';
@@ -12,5 +13,9 @@ export class ItemService {
   async findItemPage(query: ItemQuery, abortSignal?: AbortSignal): Promise<ItemPage> {
     const { items, total } = await this.repository.findItemPage(query, abortSignal);
     return { items: items.map((dto) => this.mapper.toEntity(dto)), total };
+  }
+
+  async findItemById(id: string, abortSignal?: AbortSignal): Promise<Item> {
+    return this.mapper.toEntity(await this.repository.findItemById(id, abortSignal));
   }
 }
