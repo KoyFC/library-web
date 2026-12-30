@@ -1,9 +1,13 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
+import { SelectInput } from '#app/components/forms/select-input/select-input';
+import { TextInput } from '#app/components/forms/text-input/text-input';
 import { ReasonForm } from '#app/components/reason-form/reason-form';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { AdminButton, adminButtons } from '#app/pages/manage-loans/admin-buttons';
+import { filterLoans, LOAN_VIEWS, LoanFilters } from '#app/pages/manage-loans/loan-filters';
 import { groupLoans } from '#app/pages/my-loans/loan-groups';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
@@ -28,7 +32,16 @@ const MESSAGES: Partial<Record<LoanAction, string>> = {
 };
 
 @Component({
-  imports: [ConfirmButton, DatePipe, NgTemplateOutlet, ReasonForm, Skeleton],
+  imports: [
+    ConfirmButton,
+    DatePipe,
+    FormField,
+    NgTemplateOutlet,
+    ReasonForm,
+    SelectInput,
+    Skeleton,
+    TextInput,
+  ],
   selector: 'app-manage-loans',
   styleUrl: './manage-loans.css',
   templateUrl: './manage-loans.html',
@@ -50,18 +63,29 @@ export class ManageLoans {
     loader: ({ abortSignal }) => this.findAllLoansUseCase.execute(abortSignal),
   });
 
+  protected readonly views = LOAN_VIEWS;
+  private readonly filters = signal<LoanFilters>({ view: 'all', search: '' });
+  protected readonly filterForm = form(this.filters);
+  protected readonly filtering = computed(
+    () => this.filters().view !== 'all' || this.filters().search.trim() !== '',
+  );
+
   protected readonly groups = computed(() =>
-    this.loansRequest.hasValue() ? groupLoans(this.loansRequest.value()) : undefined,
+    this.loansRequest.hasValue()
+      ? groupLoans(filterLoans(this.loansRequest.value(), this.filters()))
+      : undefined,
   );
 
   protected readonly sections = computed(() => {
     const groups = this.groups();
     if (!groups) return [];
-    return [
+    const sections = [
       { title: 'Waiting to be handed over', loans: groups.reserved, empty: 'No reservations' },
       { title: 'Returns and disputes', loans: groups.waiting, empty: 'Nothing to answer' },
       { title: 'On loan', loans: [...groups.overdue, ...groups.active], empty: 'Nothing on loan' },
     ];
+    // While filtering, empty sections are only noise
+    return this.filtering() ? sections.filter((section) => section.loans.length) : sections;
   });
 
   // They can still take the item, but the admin should know

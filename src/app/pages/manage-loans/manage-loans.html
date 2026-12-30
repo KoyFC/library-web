@@ -4,6 +4,13 @@
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>Only admins can see this</p>
 } @else if (groups(); as groups) {
+  <div class="filters">
+    <app-select-input label="Show" [options]="views" [formField]="filterForm.view" />
+    <app-text-input label="Item or member" type="search" [formField]="filterForm.search" />
+  </div>
+  @if (filtering() && !sections().length && !groups.past.length) {
+    <p>No loans match</p>
+  }
   @for (section of sections(); track section.title) {
     <h2>{{ section.title }}</h2>
     <ul>
@@ -16,7 +23,7 @@
   }
 
   @if (groups.past.length) {
-    <details>
+    <details [open]="filtering()">
       <summary>History ({{ groups.past.length }})</summary>
       <ul>
         @for (loan of groups.past; track loan.id) {
