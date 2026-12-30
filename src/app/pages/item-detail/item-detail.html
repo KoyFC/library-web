@@ -25,9 +25,21 @@
     }
     <app-confirm-button
       [label]="borrowing() ? 'Borrowing…' : 'Borrow'"
-      [disabled]="borrowing() || itemRequest.isLoading()"
+      [disabled]="
+        borrowing() ||
+        !itemRequest.hasValue() ||
+        itemRequest.isLoading() ||
+        loansRequest.isLoading() ||
+        !!blockReason()
+      "
       (confirmed)="borrow()"
     />
+    @if (blockReason()) {
+      <p class="reason">{{ blockReason() }}</p>
+    }
+    @if (currentLoan(); as loan) {
+      <p>Due {{ loan.dueAt | date: 'mediumDate' }} · <a routerLink="/loans">My loans</a></p>
+    }
   </article>
 } @else if (notFound()) {
   <p>This item does not exist</p>

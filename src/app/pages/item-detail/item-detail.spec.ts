@@ -17,6 +17,7 @@ describe('Borrowing', () => {
   const id = '3f9a1c2b-7d4e-4a10-9b2c-5e8f1a0d6c33';
   const itemUrl = `${environment.apiUrl}/items/${id}`;
   const loansUrl = `${environment.apiUrl}/loans`;
+  const myLoansUrl = `${loansUrl}/me`;
   const dune = {
     id,
     type: 'book',
@@ -72,6 +73,7 @@ describe('Borrowing', () => {
     harness = await RouterTestingHarness.create(`/catalog/dune-${id}`);
     await settle();
     http.expectOne(itemUrl).flush(dune);
+    http.expectOne(myLoansUrl).flush([]);
     await settle();
   });
 
@@ -115,6 +117,7 @@ describe('Borrowing', () => {
     await settle();
 
     http.expectOne(itemUrl).flush({ ...dune, available_copies: 0 });
+    http.expectOne(myLoansUrl).flush([]);
     await settle();
     expect(TestBed.inject(ToastService).toasts().length).toBe(1);
     expect(harness.routeNativeElement!.textContent).toContain('Not available');

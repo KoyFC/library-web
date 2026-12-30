@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
@@ -11,13 +11,15 @@ import { ToastService } from '#app/services/toast/toast.service';
 import { FindItemUseCase } from '#contexts/items/application/usecases/find-item.usecase';
 import { Item } from '#contexts/items/domain/entities/item.entity';
 import { BorrowItemUseCase } from '#contexts/loans/application/usecases/borrow-item.usecase';
+import { FindMyLoansUseCase } from '#contexts/loans/application/usecases/find-my-loans.usecase';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
+import { getBorrowBlockReason } from './borrow-block-reason';
 
 // How long an item from the catalog is good enough to not ask again
 const FRESH_ITEM_MS = 30_000;
 
 @Component({
-  imports: [ConfirmButton, RouterLink, Skeleton],
+  imports: [ConfirmButton, DatePipe, RouterLink, Skeleton],
   selector: 'app-item-detail',
   styleUrl: './item-detail.css',
   templateUrl: './item-detail.html',
@@ -30,8 +32,9 @@ export class ItemDetail {
   private readonly findItemUseCase = inject(FindItemUseCase);
   private readonly location = inject(Location);
   private readonly borrowItemUseCase = inject(BorrowItemUseCase);
-  private readonly toastService = inject(ToastService);
+  private readonly findMyLoansUseCase = inject(FindMyLoansUseCase);
   private readonly catalogCache = inject(CatalogCacheService);
+  private readonly toastService = inject(ToastService);
   protected readonly session = inject(SessionService);
   protected readonly typeLabels = TYPE_LABELS;
 
@@ -48,6 +51,16 @@ export class ItemDetail {
     },
   });
 
+  // Always asked, the button depends on it
+  protected readonly loansRequest = resource({
+    loader: ({ abortSignal }) => this.findMyLoansUseCase.execute(abortSignal),
+  });
+
+  // If they can not be loaded, the API still checks the rules
+  private readonly myLoans = computed(() =>
+    this.loansRequest.hasValue() ? this.loansRequest.value() : [],
+  );
+
   protected readonly borrowing = signal(false);
 
   // The catalog card sends its item with the link. A typed URL has none
@@ -62,6 +75,17 @@ export class ItemDetail {
     return this.itemRequest.isLoading() ? this.savedItem() : undefined;
   });
 
+  // Waits for the item and the loans, so the reason does not change on screen
+  protected readonly blockReason = computed(() => {
+    if (!this.itemRequest.hasValue() || this.loansRequest.isLoading()) return undefined;
+    return getBorrowBlockReason(this.itemRequest.value(), this.myLoans());
+  });
+
+  // Your loan of this item, if you have it now
+  protected readonly currentLoan = computed(() =>
+    this.myLoans().find((loan) => !loan.returnedAt && loan.itemId === this.id()),
+  );
+
   // A malformed id gets 400, a missing item 404
   protected readonly notFound = computed(() => {
     const error = this.itemRequest.error();
@@ -75,7 +99,8 @@ export class ItemDetail {
 
     try {
       // The full id of the loaded item, the URL also has words
-      await this.borrowItemUseCase.execute(this.itemRequest.value().id);
+      const loan = await this.borrowItemUseCase.execute(this.itemRequest.value().id);
+      this.loansRequest.value.set([loan, ...this.myLoans()]);
       // One copy less, without asking again
       this.itemRequest.value.update(
         (item) => item && { ...item, availableCopies: item.availableCopies - 1 },
@@ -88,6 +113,7 @@ export class ItemDetail {
     } catch {
       // The toast is already on screen. Our data may be old, so ask again
       this.itemRequest.reload();
+      this.loansRequest.reload();
     } finally {
       this.borrowing.set(false);
     }
