@@ -1,0 +1,46 @@
+<h1>My loans</h1>
+
+@if (!session.isAuthenticated()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
+} @else if (groups(); as groups) {
+  @if (groups.overdue.length) {
+    <h2 class="overdue">Overdue</h2>
+    <ul>
+      @for (loan of groups.overdue; track loan.id) {
+        <li><app-loan-row [loan]="loan" /></li>
+      }
+    </ul>
+  }
+  @if (groups.active.length) {
+    <h2>Active</h2>
+    <ul>
+      @for (loan of groups.active; track loan.id) {
+        <li><app-loan-row [loan]="loan" /></li>
+      }
+    </ul>
+  }
+  @if (!groups.overdue.length && !groups.active.length) {
+    <p>{{ groups.returned.length ? 'Nothing on loan right now' : 'You have no loans yet' }}</p>
+    <p><a routerLink="/catalog">Go to the catalog</a></p>
+  }
+  @if (groups.returned.length) {
+    <details>
+      <summary>Returned ({{ groups.returned.length }})</summary>
+      <ul>
+        @for (loan of groups.returned; track loan.id) {
+          <li><app-loan-row [loan]="loan" /></li>
+        }
+      </ul>
+    </details>
+  }
+} @else if (loansRequest.error()) {
+  <p>Could not load your loans</p>
+  <button type="button" (click)="loansRequest.reload()">Try again</button>
+} @else {
+  <p class="visually-hidden" role="status">Loading…</p>
+  <div class="loading">
+    <app-skeleton height="4rem" />
+    <app-skeleton height="4rem" />
+  </div>
+}
