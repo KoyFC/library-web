@@ -78,7 +78,9 @@ export class ItemDetail {
 
   // Waits for the item and the loans, so the reason does not change on screen
   protected readonly blockReason = computed(() => {
-    if (!this.itemRequest.hasValue() || this.loansRequest.isLoading()) return undefined;
+    if (!this.itemRequest.hasValue()) return undefined;
+    // Only the first load, so a reload does not hide the reason for a moment
+    if (this.loansRequest.isLoading() && !this.loansRequest.hasValue()) return undefined;
     return getBorrowBlockReason(this.itemRequest.value(), this.myLoans());
   });
 
