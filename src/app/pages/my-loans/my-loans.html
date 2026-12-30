@@ -49,10 +49,10 @@
       }
     </ul>
   }
-  @if (groups.reported.length) {
-    <h2>Waiting for confirmation</h2>
+  @if (groups.waiting.length) {
+    <h2>Waiting for an admin</h2>
     <ul>
-      @for (loan of groups.reported; track loan.id) {
+      @for (loan of groups.waiting; track loan.id) {
         <li>
           <app-loan-row
             [loan]="loan"
@@ -68,7 +68,7 @@
     !groups.reserved.length &&
     !groups.overdue.length &&
     !groups.active.length &&
-    !groups.reported.length
+    !groups.waiting.length
   ) {
     <p>{{ groups.past.length ? 'Nothing on loan right now' : 'You have no loans yet' }}</p>
     <p><a routerLink="/catalog">Go to the catalog</a></p>

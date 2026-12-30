@@ -26,7 +26,7 @@ describe('groupLoans', () => {
 
     expect(groupLoans([loan, late, reserved, reported, returned])).toEqual({
       reserved: [reserved],
-      reported: [reported],
+      waiting: [reported],
       overdue: [late],
       active: [loan],
       past: [returned],

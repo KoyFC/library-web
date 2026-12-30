@@ -1,20 +1,34 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
-import { RejectForm } from '#app/components/reject-form/reject-form';
+import { ReasonForm } from '#app/components/reason-form/reason-form';
 import { Skeleton } from '#app/components/skeleton/skeleton';
+import { AdminButton, adminButtons } from '#app/pages/manage-loans/admin-buttons';
 import { groupLoans } from '#app/pages/my-loans/loan-groups';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';
 import { FindAllLoansUseCase } from '#contexts/loans/application/usecases/find-all-loans.usecase';
+import { LoanAction, LoanWithUser } from '#contexts/loans/domain/entities/loan.entity';
 import {
   LoanActionRequest,
   RunLoanActionUseCase,
 } from '#contexts/loans/application/usecases/run-loan-action.usecase';
 
+const MESSAGES: Partial<Record<LoanAction, string>> = {
+  hand_over: 'Item handed over',
+  reject: 'Reservation rejected',
+  keep_loan: 'Loan kept',
+  void_loan: 'Loan voided',
+  confirm_return: 'Return confirmed',
+  not_received: 'Sent to review',
+  not_returned: 'Loan is open again',
+  mark_lost: 'Marked as lost',
+  mark_found: 'Marked as found',
+};
+
 @Component({
-  imports: [ConfirmButton, DatePipe, RejectForm, Skeleton],
+  imports: [ConfirmButton, DatePipe, NgTemplateOutlet, ReasonForm, Skeleton],
   selector: 'app-manage-loans',
   styleUrl: './manage-loans.css',
   templateUrl: './manage-loans.html',
@@ -28,8 +42,9 @@ export class ManageLoans {
 
   // Loans with a request in progress, so only their buttons are blocked
   protected readonly busyIds = signal<ReadonlySet<string>>(new Set());
-  // The reservation whose reason is being written
-  protected readonly rejectingId = signal<string | undefined>(undefined);
+  // The action whose reason is being written
+  protected readonly asking = signal<(AdminButton & { id: string }) | undefined>(undefined);
+  protected readonly buttonsFor = adminButtons;
 
   protected readonly loansRequest = resource({
     loader: ({ abortSignal }) => this.findAllLoansUseCase.execute(abortSignal),
@@ -38,6 +53,16 @@ export class ManageLoans {
   protected readonly groups = computed(() =>
     this.loansRequest.hasValue() ? groupLoans(this.loansRequest.value()) : undefined,
   );
+
+  protected readonly sections = computed(() => {
+    const groups = this.groups();
+    if (!groups) return [];
+    return [
+      { title: 'Waiting to be handed over', loans: groups.reserved, empty: 'No reservations' },
+      { title: 'Returns and disputes', loans: groups.waiting, empty: 'Nothing to answer' },
+      { title: 'On loan', loans: [...groups.overdue, ...groups.active], empty: 'Nothing on loan' },
+    ];
+  });
 
   // They can still take the item, but the admin should know
   protected readonly lateUserIds = computed(
@@ -52,21 +77,16 @@ export class ManageLoans {
       ),
   );
 
-  protected handOver(id: string): Promise<void> {
-    return this.change({ id, action: 'hand_over' }, 'Item handed over');
+  protected press(loan: LoanWithUser, button: AdminButton): void {
+    if (button.needsReason) {
+      this.asking.set({ ...button, id: loan.id });
+    } else {
+      this.run({ id: loan.id, action: button.action });
+    }
   }
 
-  protected reject(id: string, reason: string): Promise<void> {
-    return this.change({ id, action: 'reject', reason }, 'Reservation rejected');
-  }
-
-  // With or without a report from the member
-  protected confirmReturn(id: string): Promise<void> {
-    return this.change({ id, action: 'confirm_return' }, 'Return confirmed');
-  }
-
-  private async change(request: LoanActionRequest, message: string): Promise<void> {
-    const { id } = request;
+  protected async run(request: LoanActionRequest): Promise<void> {
+    const { id, action } = request;
     // Set before any await, so a second call finds it already there
     if (this.busyIds().has(id)) return;
     this.busyIds.update((ids) => new Set(ids).add(id));
@@ -77,10 +97,10 @@ export class ManageLoans {
       this.loansRequest.value.update((loans) =>
         loans?.map((loan) => (loan.id === id ? { ...loan, ...changed } : loan)),
       );
-      this.rejectingId.set(undefined);
+      this.asking.set(undefined);
       // The number of copies may have changed
       this.catalogCache.clear();
-      this.toastService.showSuccess(message);
+      this.toastService.showSuccess(MESSAGES[action] ?? 'Saved');
     } catch {
       // The toast is already on screen. Our list may be old, so ask again
       this.loansRequest.reload();

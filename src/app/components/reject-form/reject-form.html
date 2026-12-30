@@ -1,5 +1,0 @@
-<form novalidate (submit)="handleSubmit($event)">
-  <app-text-input label="Reason" [formField]="rejectForm.reason" />
-  <button type="submit" [disabled]="disabled()">Reject</button>
-  <button type="button" (click)="closed.emit()">Keep</button>
-</form>
