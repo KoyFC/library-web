@@ -13,7 +13,7 @@ import { LoanHttpRepository } from '#contexts/loans/infrastructure/loan.http.rep
 import { LoanRepository } from '#contexts/loans/infrastructure/loan.repository.contract';
 import { ItemDetail } from './item-detail';
 
-describe('Borrowing', () => {
+describe('Reserving', () => {
   const id = '3f9a1c2b-7d4e-4a10-9b2c-5e8f1a0d6c33';
   const itemUrl = `${environment.apiUrl}/items/${id}`;
   const loansUrl = `${environment.apiUrl}/loans`;
@@ -79,14 +79,14 @@ describe('Borrowing', () => {
 
   afterEach(() => http.verify());
 
-  it('does not borrow with a double click', () => {
+  it('does not reserve with a double click', () => {
     click(1);
     click(2);
 
     http.expectNone(loansUrl);
   });
 
-  it('creates only one loan when confirmed twice in a row', async () => {
+  it('creates only one reservation when confirmed twice in a row', async () => {
     click();
     click();
     click();
@@ -99,8 +99,10 @@ describe('Borrowing', () => {
       user_id: '1',
       item_id: id,
       item_title: 'Dune',
-      borrowed_at: '2026-01-01T00:00:00.000Z',
-      due_at: '2026-01-15T00:00:00.000Z',
+      status: 'reserved',
+      status_since: '2026-01-01T00:00:00.000Z',
+      borrowed_at: null,
+      due_at: null,
       returned_at: null,
       overdue: false,
     });

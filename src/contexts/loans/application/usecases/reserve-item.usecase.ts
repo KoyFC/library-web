@@ -4,10 +4,10 @@ import { Loan } from '#contexts/loans/domain/entities/loan.entity';
 import { UseCase } from '#contexts/shared/application/usecase';
 
 @Service()
-export class BorrowItemUseCase extends UseCase<string, Loan> {
+export class ReserveItemUseCase extends UseCase<string, Loan> {
   private readonly loanService = inject(LoanService);
 
   override execute(itemId: string): Promise<Loan> {
-    return this.loanService.borrow(itemId);
+    return this.loanService.reserve(itemId);
   }
 }

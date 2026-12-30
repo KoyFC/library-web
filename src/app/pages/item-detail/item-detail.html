@@ -24,21 +24,25 @@
       <app-skeleton width="8rem" height="1.5rem" />
     }
     <app-confirm-button
-      [label]="borrowing() ? 'Borrowing…' : 'Borrow'"
+      [label]="reserving() ? 'Reserving…' : 'Reserve'"
       [disabled]="
-        borrowing() ||
+        reserving() ||
         !itemRequest.hasValue() ||
         itemRequest.isLoading() ||
         loansRequest.isLoading() ||
         !!blockReason()
       "
-      (confirmed)="borrow()"
+      (confirmed)="reserve()"
     />
     @if (blockReason()) {
       <p class="reason">{{ blockReason() }}</p>
     }
     @if (currentLoan(); as loan) {
-      <p>Due {{ loan.dueAt | date: 'mediumDate' }} · <a routerLink="/loans">My loans</a></p>
+      <p>
+        {{ loan.status === 'reserved' ? 'Reserved' : 'Due' }}
+        {{ loan.dueAt ?? loan.statusSince | date: 'mediumDate' }} ·
+        <a routerLink="/loans">My loans</a>
+      </p>
     }
   </article>
 } @else if (notFound()) {

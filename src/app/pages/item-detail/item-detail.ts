@@ -10,8 +10,8 @@ import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';
 import { FindItemUseCase } from '#contexts/items/application/usecases/find-item.usecase';
 import { Item } from '#contexts/items/domain/entities/item.entity';
-import { BorrowItemUseCase } from '#contexts/loans/application/usecases/borrow-item.usecase';
 import { FindMyLoansUseCase } from '#contexts/loans/application/usecases/find-my-loans.usecase';
+import { ReserveItemUseCase } from '#contexts/loans/application/usecases/reserve-item.usecase';
 import { ApiError } from '#contexts/shared/domain/errors/api.error';
 import { getBorrowBlockReason } from './borrow-block-reason';
 
@@ -32,7 +32,7 @@ export class ItemDetail {
 
   private readonly findItemUseCase = inject(FindItemUseCase);
   private readonly location = inject(Location);
-  private readonly borrowItemUseCase = inject(BorrowItemUseCase);
+  private readonly reserveItemUseCase = inject(ReserveItemUseCase);
   private readonly findMyLoansUseCase = inject(FindMyLoansUseCase);
   private readonly catalogCache = inject(CatalogCacheService);
   private readonly toastService = inject(ToastService);
@@ -62,7 +62,7 @@ export class ItemDetail {
     this.loansRequest.hasValue() ? this.loansRequest.value() : [],
   );
 
-  protected readonly borrowing = signal(false);
+  protected readonly reserving = signal(false);
 
   // The catalog card sends its item with the link. A typed URL has none
   private readonly savedItem = computed(() => {
@@ -84,9 +84,12 @@ export class ItemDetail {
     return getBorrowBlockReason(this.itemRequest.value(), this.myLoans());
   });
 
-  // Your loan of this item, if you have it now
+  // Your reservation or loan of this item, if you have it now
   protected readonly currentLoan = computed(() =>
-    this.myLoans().find((loan) => !loan.returnedAt && loan.itemId === this.id()),
+    this.myLoans().find(
+      (loan) =>
+        (loan.status === 'reserved' || loan.status === 'on_loan') && loan.itemId === this.id(),
+    ),
   );
 
   // A malformed id gets 400, a missing item 404
@@ -98,20 +101,20 @@ export class ItemDetail {
   // Copies and loans may have changed while the tab was in the background
   protected reloadWhenVisible(): void {
     if (document.visibilityState !== 'visible' || !this.session.isAuthenticated()) return;
-    // A reload during a borrow could count the new loan twice
-    if (this.borrowing()) return;
+    // A reload during a reservation could count the new one twice
+    if (this.reserving()) return;
     this.itemRequest.reload();
     this.loansRequest.reload();
   }
 
-  protected async borrow(): Promise<void> {
+  protected async reserve(): Promise<void> {
     // Set before any await, so a second call finds it already true
-    if (this.borrowing() || !this.itemRequest.hasValue()) return;
-    this.borrowing.set(true);
+    if (this.reserving() || !this.itemRequest.hasValue()) return;
+    this.reserving.set(true);
 
     try {
       // The full id of the loaded item, the URL also has words
-      const loan = await this.borrowItemUseCase.execute(this.itemRequest.value().id);
+      const loan = await this.reserveItemUseCase.execute(this.itemRequest.value().id);
       this.loansRequest.value.set([loan, ...this.myLoans()]);
       // One copy less, without asking again
       this.itemRequest.value.update(
@@ -121,13 +124,13 @@ export class ItemDetail {
       this.catalogCache.clear();
       const state = this.location.getState() as object;
       this.location.replaceState(this.location.path(), '', { ...state, item: undefined });
-      this.toastService.showSuccess('Item borrowed');
+      this.toastService.showSuccess('Item reserved');
     } catch {
       // The toast is already on screen. Our data may be old, so ask again
       this.itemRequest.reload();
       this.loansRequest.reload();
     } finally {
-      this.borrowing.set(false);
+      this.reserving.set(false);
     }
   }
 }
