@@ -23,3 +23,9 @@ p {
   color: #555;
   font-size: 0.875rem;
 }
+
+/* "Confirm?" stays under the mouse, where "Return" was */
+app-confirm-button {
+  flex-direction: row-reverse;
+  margin-left: auto;
+}
