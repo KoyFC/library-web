@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '#environment';
 import { sendRequest } from '#contexts/shared/infrastructure/send-request';
+import { ItemDTO } from '#contexts/items/domain/dtos/item.dto';
 import { ItemPageDTO } from '#contexts/items/domain/dtos/item-page.dto';
 import { ItemQuery } from '#contexts/items/domain/entities/item-filters.entity';
 import { ItemRepository } from './item.repository.contract';
@@ -18,6 +19,13 @@ export class ItemHttpRepository extends ItemRepository {
         // Without it, a request with no answer would load forever
         timeout: 20_000,
       }),
+      abortSignal,
+    );
+  }
+
+  override findItemById(id: string, abortSignal?: AbortSignal): Promise<ItemDTO> {
+    return sendRequest(
+      this.http.get<ItemDTO>(`${this.url}/${encodeURIComponent(id)}`, { timeout: 20_000 }),
       abortSignal,
     );
   }
