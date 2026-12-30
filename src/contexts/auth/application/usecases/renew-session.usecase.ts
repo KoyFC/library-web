@@ -1,5 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { Router } from '@angular/router';
+import { getReturnUrl } from '#app/routes/return-url';
 import { SessionLock } from '#app/services/session-lock/session-lock.service';
 import { SessionService } from '#app/services/session/session.service';
 import { AuthService } from '#contexts/auth/application/auth.service';
@@ -37,7 +38,10 @@ export class RenewSessionUseCase extends UseCase<Session, string | undefined> {
 
       this.sessionService.clear();
       // Not awaited, so the lock does not wait for the next page
-      this.router.navigate(['/auth/login'], { queryParams: { expired: true } });
+      // On the first load the address is not in router.url yet
+      const url = this.router.currentNavigation()?.extractedUrl.toString() ?? this.router.url;
+      const returnUrl = getReturnUrl(url);
+      this.router.navigate(['/auth/login'], { queryParams: { expired: true, returnUrl } });
       return undefined;
     }
   }
