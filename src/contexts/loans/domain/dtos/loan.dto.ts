@@ -13,3 +13,5 @@ export type LoanDTO = {
   overdue: boolean;
   reason: string | null;
 };
+
+export type LoanWithUserDTO = LoanDTO & { user_name: string; user_email: string };

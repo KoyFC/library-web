@@ -1,6 +1,6 @@
 import { Mapper } from '#contexts/shared/domain/mappers/mapper.contract';
-import { LoanDTO } from '#contexts/loans/domain/dtos/loan.dto';
-import { Loan } from '#contexts/loans/domain/entities/loan.entity';
+import { LoanDTO, LoanWithUserDTO } from '#contexts/loans/domain/dtos/loan.dto';
+import { Loan, LoanWithUser } from '#contexts/loans/domain/entities/loan.entity';
 
 export class LoanMapper implements Mapper<Loan, LoanDTO> {
   toDTO(entity: Loan): LoanDTO {
@@ -16,6 +16,10 @@ export class LoanMapper implements Mapper<Loan, LoanDTO> {
       due_at: dueAt?.toISOString() ?? null,
       returned_at: returnedAt?.toISOString() ?? null,
     };
+  }
+
+  toEntityWithUser({ user_name, user_email, ...dto }: LoanWithUserDTO): LoanWithUser {
+    return { ...this.toEntity(dto), userName: user_name, userEmail: user_email };
   }
 
   toEntity(dto: LoanDTO): Loan {

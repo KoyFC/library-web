@@ -1,7 +1,7 @@
 export type LoanStatus = 'reserved' | 'on_loan' | 'returned' | 'rejected' | 'cancelled';
 
 // What can be asked for with POST /loans/:id/actions
-export type LoanAction = 'cancel';
+export type LoanAction = 'cancel' | 'hand_over' | 'reject';
 
 export type Loan = {
   id: string;
@@ -20,3 +20,6 @@ export type Loan = {
   // Why it was rejected
   reason: string | null;
 };
+
+// For admins, who need to know who to give the item to
+export type LoanWithUser = Loan & { userName: string; userEmail: string };

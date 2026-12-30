@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { Loan, LoanAction } from '#contexts/loans/domain/entities/loan.entity';
+import { Loan, LoanAction, LoanWithUser } from '#contexts/loans/domain/entities/loan.entity';
 import { LoanMapper } from '#contexts/loans/domain/mappers/loan.mapper';
 import { LoanRepository } from '#contexts/loans/infrastructure/loan.repository.contract';
 
@@ -17,8 +17,13 @@ export class LoanService {
     return this.mapper.toEntity(await this.repository.reserve(itemId));
   }
 
-  async runAction(id: string, action: LoanAction): Promise<Loan> {
-    return this.mapper.toEntity(await this.repository.runAction(id, action));
+  async runAction(id: string, action: LoanAction, reason?: string): Promise<Loan> {
+    return this.mapper.toEntity(await this.repository.runAction(id, action, reason));
+  }
+
+  async findAll(abortSignal?: AbortSignal): Promise<LoanWithUser[]> {
+    const loans = await this.repository.findAll(abortSignal);
+    return loans.map((dto) => this.mapper.toEntityWithUser(dto));
   }
 
   async returnLoan(id: string): Promise<Loan> {
