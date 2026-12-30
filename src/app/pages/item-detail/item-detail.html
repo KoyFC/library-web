@@ -2,7 +2,10 @@
 
 @if (!session.isAuthenticated()) {
   <!-- Logged out in another tab, where the guard does not run again -->
-  <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
+  <p>
+    You are logged out.
+    <a routerLink="/auth/login" [queryParams]="{ returnUrl: router.url }">Log in</a>
+  </p>
 } @else if (shownItem(); as item) {
   <article>
     <p class="type">{{ typeLabels[item.type] }}</p>

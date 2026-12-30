@@ -1,6 +1,6 @@
 import { DatePipe, Location } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
 import { TYPE_LABELS } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
@@ -29,6 +29,7 @@ const FRESH_ITEM_MS = 30_000;
 export class ItemDetail {
   // Filled from the :slug of the URL
   readonly slug = input.required<string>();
+  protected readonly router = inject(Router);
   private readonly id = computed(() => getItemId(this.slug()));
 
   private readonly findItemUseCase = inject(FindItemUseCase);

@@ -18,7 +18,10 @@
 
 @if (!session.isAuthenticated()) {
   <!-- Logged out in another tab, where the guard does not run again -->
-  <p>You are logged out. <a routerLink="/auth/login">Log in</a></p>
+  <p>
+    You are logged out.
+    <a routerLink="/auth/login" [queryParams]="{ returnUrl: router.url }">Log in</a>
+  </p>
 } @else if (preview(); as preview) {
   @if (preview.items.length || preview.mayHaveMore) {
     @if (preview.mayHaveMore) {

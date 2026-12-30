@@ -1,5 +1,5 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LoanRow } from '#app/components/loan-row/loan-row';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
@@ -25,6 +25,7 @@ const MESSAGES: Partial<Record<LoanAction, string>> = {
   templateUrl: './my-loans.html',
 })
 export class MyLoans {
+  protected readonly router = inject(Router);
   private readonly findMyLoansUseCase = inject(FindMyLoansUseCase);
   private readonly runLoanActionUseCase = inject(RunLoanActionUseCase);
   private readonly catalogCache = inject(CatalogCacheService);

@@ -44,7 +44,7 @@ import {
   host: { '(document:visibilitychange)': 'reloadWhenVisible()' },
 })
 export class Catalog {
-  private readonly router = inject(Router);
+  protected readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly findCatalogItemsUseCase = inject(FindCatalogItemsUseCase);
   private readonly cache = inject(CatalogCacheService);
