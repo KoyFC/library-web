@@ -1,9 +1,8 @@
-import { Item } from '#contexts/items/domain/entities/item.entity';
-
 const UUID_LENGTH = 36;
 
 // "Dune" by Frank Herbert becomes dune-frank-herbert-<id>
-export function toItemSlug({ id, title, creator }: Pick<Item, 'id' | 'title' | 'creator'>): string {
+export function toItemSlug(item: { id: string; title: string; creator?: string }): string {
+  const { id, title, creator = '' } = item;
   const words = `${title} ${creator}`
     // Splits "é" into "e" and its accent, so the accent can be removed
     .normalize('NFD')
