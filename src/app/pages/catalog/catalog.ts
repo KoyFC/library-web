@@ -5,7 +5,6 @@ import {
   inject,
   linkedSignal,
   resource,
-  signal,
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -15,6 +14,7 @@ import { SelectInput, SelectOption } from '#app/components/forms/select-input/se
 import { TextInput } from '#app/components/forms/text-input/text-input';
 import { ItemCard } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
+import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
 import { FindCatalogItemsUseCase } from '#contexts/items/application/usecases/find-catalog-items.usecase';
 import {
@@ -36,8 +36,6 @@ import {
   previewCatalog,
 } from './catalog-preview';
 
-const MAX_SAVED_CATALOGS = 10;
-
 @Component({
   imports: [FormField, ItemCard, RouterLink, SelectInput, Skeleton, TextInput],
   selector: 'app-catalog',
@@ -49,6 +47,7 @@ export class Catalog {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly findCatalogItemsUseCase = inject(FindCatalogItemsUseCase);
+  private readonly cache = inject(CatalogCacheService);
   protected readonly session = inject(SessionService);
 
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -70,9 +69,6 @@ export class Catalog {
     debounce(path.search, 300);
   });
 
-  // Last answers, newest first, to preview searches already seen
-  private readonly savedCatalogs = signal<LoadedCatalog[]>([]);
-
   // A new query cancels the current request and starts another one
   private readonly catalogRequest = resource({
     params: () => this.urlQuery(),
@@ -82,7 +78,7 @@ export class Catalog {
         abortSignal,
       });
       const catalog = { query, ...itemPage };
-      this.saveCatalog(catalog);
+      this.cache.save(catalog);
       return catalog;
     },
   });
@@ -100,7 +96,8 @@ export class Catalog {
     }),
     computation: ({ query, loaded, failed }, previous) => {
       if (loaded) return loaded;
-      const lastCatalog = previous?.value;
+      // Coming back to the catalog, there is no previous page yet but maybe a saved one
+      const lastCatalog = previous?.value ?? this.cache.find(query);
       // An old page under a new query would look like its result
       if (failed && !(lastCatalog && haveSameQuery(lastCatalog.query, query))) return undefined;
       return lastCatalog;
@@ -127,7 +124,7 @@ export class Catalog {
   // Missing until there is a first answer
   protected readonly preview = computed(() => {
     const shown = this.shownCatalog();
-    return shown && previewCatalog(this.targetQuery(), shown, this.savedCatalogs());
+    return shown && previewCatalog(this.targetQuery(), shown, this.cache.catalogs());
   });
 
   protected readonly filtered = computed(() => hasActiveFilters(this.typedFilters()));
@@ -171,7 +168,7 @@ export class Catalog {
   protected reloadWhenVisible(): void {
     if (document.visibilityState !== 'visible' || !this.session.isAuthenticated()) return;
     // The other saved answers are old too
-    this.savedCatalogs.set([]);
+    this.cache.clear();
     this.reload();
   }
 
@@ -185,13 +182,6 @@ export class Catalog {
     // Clearing the filters keeps the chosen order and page size
     const { sort, order, pageSize } = this.urlFilters();
     this.filtersForm().reset({ ...EMPTY_FILTERS, sort, order, pageSize });
-  }
-
-  private saveCatalog(catalog: LoadedCatalog): void {
-    this.savedCatalogs.update((saved) => {
-      const others = saved.filter((other) => !haveSameQuery(other.query, catalog.query));
-      return [catalog, ...others].slice(0, MAX_SAVED_CATALOGS);
-    });
   }
 
   private saveFiltersInUrl(filters: CatalogFiltersForm): void {
