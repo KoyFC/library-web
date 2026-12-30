@@ -20,6 +20,8 @@ describe('getBorrowBlockReason', () => {
     userId: '3',
     itemId: 'other',
     itemTitle: 'Emma',
+    status: 'on_loan',
+    statusSince: new Date(),
     borrowedAt: new Date(),
     dueAt: new Date(),
     returnedAt: null,

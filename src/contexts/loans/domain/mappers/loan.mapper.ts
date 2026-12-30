@@ -4,27 +4,39 @@ import { Loan } from '#contexts/loans/domain/entities/loan.entity';
 
 export class LoanMapper implements Mapper<Loan, LoanDTO> {
   toDTO(entity: Loan): LoanDTO {
-    const { userId, itemId, itemTitle, borrowedAt, dueAt, returnedAt, ...rest } = entity;
+    const { userId, itemId, itemTitle, statusSince, borrowedAt, dueAt, returnedAt, ...rest } =
+      entity;
     return {
       ...rest,
       user_id: userId,
       item_id: itemId,
       item_title: itemTitle,
-      borrowed_at: borrowedAt.toISOString(),
-      due_at: dueAt.toISOString(),
+      status_since: statusSince.toISOString(),
+      borrowed_at: borrowedAt?.toISOString() ?? null,
+      due_at: dueAt?.toISOString() ?? null,
       returned_at: returnedAt?.toISOString() ?? null,
     };
   }
 
   toEntity(dto: LoanDTO): Loan {
-    const { user_id, item_id, item_title, borrowed_at, due_at, returned_at, ...rest } = dto;
+    const {
+      user_id,
+      item_id,
+      item_title,
+      status_since,
+      borrowed_at,
+      due_at,
+      returned_at,
+      ...rest
+    } = dto;
     return {
       ...rest,
       userId: user_id,
       itemId: item_id,
       itemTitle: item_title,
-      borrowedAt: new Date(borrowed_at),
-      dueAt: new Date(due_at),
+      statusSince: new Date(status_since),
+      borrowedAt: borrowed_at ? new Date(borrowed_at) : null,
+      dueAt: due_at ? new Date(due_at) : null,
       returnedAt: returned_at ? new Date(returned_at) : null,
     };
   }

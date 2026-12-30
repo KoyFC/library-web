@@ -7,6 +7,8 @@ describe('groupLoans', () => {
     userId: '1',
     itemId: '2',
     itemTitle: 'Dune',
+    status: 'on_loan',
+    statusSince: new Date('2026-01-01'),
     borrowedAt: new Date('2026-01-01'),
     dueAt: new Date('2026-01-15'),
     returnedAt: null,

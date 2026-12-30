@@ -1,10 +1,14 @@
+import { LoanStatus } from '#contexts/loans/domain/entities/loan.entity';
+
 export type LoanDTO = {
   id: string;
   user_id: string;
   item_id: string | null;
   item_title: string;
-  borrowed_at: string;
-  due_at: string;
+  status: LoanStatus;
+  status_since: string;
+  borrowed_at: string | null;
+  due_at: string | null;
   returned_at: string | null;
   overdue: boolean;
 };
