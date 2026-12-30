@@ -4,6 +4,7 @@
 }
 
 article {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -22,6 +23,21 @@ p {
 
 h2 {
   font-size: 1.125rem;
+}
+
+/* Stretches the title link over the whole card */
+h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+article:hover {
+  border-color: #888;
+}
+
+article:focus-within {
+  outline: 2px solid #1a5fb4;
 }
 
 .type,
