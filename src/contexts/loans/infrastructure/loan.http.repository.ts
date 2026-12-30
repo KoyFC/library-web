@@ -21,4 +21,11 @@ export class LoanHttpRepository extends LoanRepository {
   override borrow(itemId: string): Promise<LoanDTO> {
     return sendRequest(this.http.post<LoanDTO>(this.url, { item_id: itemId }, { timeout: 20_000 }));
   }
+
+  // "return" is a reserved word, hence the name
+  override returnLoan(id: string): Promise<LoanDTO> {
+    return sendRequest(
+      this.http.post<LoanDTO>(`${this.url}/${id}/return`, null, { timeout: 20_000 }),
+    );
+  }
 }

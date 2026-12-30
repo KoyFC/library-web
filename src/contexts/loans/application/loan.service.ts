@@ -16,4 +16,8 @@ export class LoanService {
   async borrow(itemId: string): Promise<Loan> {
     return this.mapper.toEntity(await this.repository.borrow(itemId));
   }
+
+  async returnLoan(id: string): Promise<Loan> {
+    return this.mapper.toEntity(await this.repository.returnLoan(id));
+  }
 }
