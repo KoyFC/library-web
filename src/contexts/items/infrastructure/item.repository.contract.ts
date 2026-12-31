@@ -7,4 +7,6 @@ export abstract class ItemRepository {
   abstract findItemPage(query: ItemQuery, abortSignal?: AbortSignal): Promise<ItemPageDTO>;
   abstract findItemById(id: string, abortSignal?: AbortSignal): Promise<ItemDTO>;
   abstract createItem(newItem: NewItemDTO): Promise<ItemDTO>;
+  abstract hideItem(id: string): Promise<void>;
+  abstract restoreItem(id: string): Promise<ItemDTO>;
 }

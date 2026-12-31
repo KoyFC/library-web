@@ -35,6 +35,16 @@ export class ItemHttpRepository extends ItemRepository {
   override createItem(newItem: NewItemDTO): Promise<ItemDTO> {
     return sendRequest(this.http.post<ItemDTO>(this.url, newItem, { timeout: 20_000 }));
   }
+
+  override hideItem(id: string): Promise<void> {
+    const url = `${this.url}/${encodeURIComponent(id)}`;
+    return sendRequest(this.http.delete<void>(url, { timeout: 20_000 }));
+  }
+
+  override restoreItem(id: string): Promise<ItemDTO> {
+    const url = `${this.url}/${encodeURIComponent(id)}/restore`;
+    return sendRequest(this.http.post<ItemDTO>(url, null, { timeout: 20_000 }));
+  }
 }
 
 function toQueryParams(query: ItemQuery): Record<string, string> {

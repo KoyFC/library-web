@@ -26,4 +26,12 @@ export class ItemService {
     const dto = this.newItemMapper.toDTO(newItem);
     return this.mapper.toEntity(await this.repository.createItem(dto));
   }
+
+  hideItem(id: string): Promise<void> {
+    return this.repository.hideItem(id);
+  }
+
+  async restoreItem(id: string): Promise<Item> {
+    return this.mapper.toEntity(await this.repository.restoreItem(id));
+  }
 }
