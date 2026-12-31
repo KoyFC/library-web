@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ItemForm } from '#app/components/items/item-form/item-form';
-import { Skeleton } from '#app/components/skeleton/skeleton';
+import { Skeleton } from '#app/components/shared/skeleton/skeleton';
 import { toItemSlug } from '#app/routes/item-slug';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';

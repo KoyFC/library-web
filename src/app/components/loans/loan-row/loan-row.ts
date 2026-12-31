@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
+import { ConfirmButton } from '#app/components/shared/confirm-button/confirm-button';
 import { memberButtons } from '#app/components/loans/loan-row/member-buttons';
 import { toItemSlug } from '#app/routes/item-slug';
 import { Loan, LoanAction } from '#contexts/loans/domain/entities/loan.entity';

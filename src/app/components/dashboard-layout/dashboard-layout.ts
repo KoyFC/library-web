@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { Skeleton } from '#app/components/skeleton/skeleton';
+import { Skeleton } from '#app/components/shared/skeleton/skeleton';
 import { SessionService } from '#app/services/session/session.service';
 import { LogoutUseCase } from '#contexts/auth/application/usecases/logout.usecase';
 import { LoadCurrentUserUseCase } from '#contexts/users/application/usecases/load-current-user.usecase';

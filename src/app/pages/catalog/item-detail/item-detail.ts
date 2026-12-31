@@ -1,9 +1,9 @@
 import { DatePipe, Location } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
+import { ConfirmButton } from '#app/components/shared/confirm-button/confirm-button';
 import { TYPE_LABELS } from '#app/components/items/item-card/item-card';
-import { Skeleton } from '#app/components/skeleton/skeleton';
+import { Skeleton } from '#app/components/shared/skeleton/skeleton';
 import { getItemId } from '#app/routes/item-slug';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';

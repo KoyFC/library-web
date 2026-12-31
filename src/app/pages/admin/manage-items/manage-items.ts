@@ -2,11 +2,11 @@ import { Component, computed, inject, linkedSignal, resource, signal } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
+import { ConfirmButton } from '#app/components/shared/confirm-button/confirm-button';
 import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
 import { TYPE_LABELS } from '#app/components/items/item-card/item-card';
-import { Skeleton } from '#app/components/skeleton/skeleton';
+import { Skeleton } from '#app/components/shared/skeleton/skeleton';
 import { readPageFromUrl } from '#app/pages/catalog/catalog/catalog-filters';
 import { toItemSlug } from '#app/routes/item-slug';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';

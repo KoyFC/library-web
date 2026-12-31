@@ -1,7 +1,7 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LoanRow } from '#app/components/loans/loan-row/loan-row';
-import { Skeleton } from '#app/components/skeleton/skeleton';
+import { Skeleton } from '#app/components/shared/skeleton/skeleton';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';

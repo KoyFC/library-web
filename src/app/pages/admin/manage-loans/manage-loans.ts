@@ -1,11 +1,11 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
+import { ConfirmButton } from '#app/components/shared/confirm-button/confirm-button';
 import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
 import { ReasonForm } from '#app/components/loans/reason-form/reason-form';
-import { Skeleton } from '#app/components/skeleton/skeleton';
+import { Skeleton } from '#app/components/shared/skeleton/skeleton';
 import { AdminButton, adminButtons } from '#app/pages/admin/manage-loans/admin-buttons';
 import { filterLoans, LOAN_VIEWS, LoanFilters } from '#app/pages/admin/manage-loans/loan-filters';
 import { groupLoans } from '#app/pages/loans/loan-groups';
