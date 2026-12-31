@@ -3,7 +3,7 @@ import { form, FormField, pattern, required, submit, validate } from '@angular/f
 import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
 import { TextareaInput } from '#app/components/forms/textarea-input/textarea-input';
-import { TYPE_LABELS } from '#app/components/item-card/item-card';
+import { TYPE_LABELS } from '#app/components/items/item-card/item-card';
 import { Item } from '#contexts/items/domain/entities/item.entity';
 import { NewItem } from '#contexts/items/domain/entities/new-item.entity';
 

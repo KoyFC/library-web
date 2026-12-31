@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
 import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
-import { TYPE_LABELS } from '#app/components/item-card/item-card';
+import { TYPE_LABELS } from '#app/components/items/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { readPageFromUrl } from '#app/pages/catalog/catalog/catalog-filters';
 import { toItemSlug } from '#app/routes/item-slug';
@@ -26,7 +26,7 @@ import {
   toListParams,
   toListQuery,
 } from './item-list-filters';
-import { DeleteItemForm } from './delete-item-form/delete-item-form';
+import { DeleteItemForm } from '#app/components/items/delete-item-form/delete-item-form';
 
 @Component({
   imports: [ConfirmButton, DeleteItemForm, FormField, RouterLink, SelectInput, Skeleton, TextInput],

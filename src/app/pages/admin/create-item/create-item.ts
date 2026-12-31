@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ItemForm } from '#app/components/item-form/item-form';
+import { ItemForm } from '#app/components/items/item-form/item-form';
 import { toItemSlug } from '#app/routes/item-slug';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';

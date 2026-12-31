@@ -12,7 +12,7 @@ import { debounce, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelectInput, SelectOption } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
-import { ItemCard } from '#app/components/item-card/item-card';
+import { ItemCard } from '#app/components/items/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
