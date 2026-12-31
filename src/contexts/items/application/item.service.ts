@@ -39,6 +39,10 @@ export class ItemService {
     return this.repository.hideItem(id);
   }
 
+  deleteItemPermanently(id: string, force: boolean): Promise<void> {
+    return this.repository.deleteItemPermanently(id, force);
+  }
+
   async restoreItem(id: string): Promise<Item> {
     return this.mapper.toEntity(await this.repository.restoreItem(id));
   }

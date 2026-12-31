@@ -46,6 +46,12 @@ export class ItemHttpRepository extends ItemRepository {
     return sendRequest(this.http.delete<void>(url, { timeout: 20_000 }));
   }
 
+  override deleteItemPermanently(id: string, force: boolean): Promise<void> {
+    const url = `${this.url}/${encodeURIComponent(id)}/permanent`;
+    const params: Record<string, string> = force ? { force: 'true' } : {};
+    return sendRequest(this.http.delete<void>(url, { params, timeout: 20_000 }));
+  }
+
   override restoreItem(id: string): Promise<ItemDTO> {
     const url = `${this.url}/${encodeURIComponent(id)}/restore`;
     return sendRequest(this.http.post<ItemDTO>(url, null, { timeout: 20_000 }));

@@ -10,4 +10,5 @@ export abstract class ItemRepository {
   abstract updateItem(id: string, itemUpdate: ItemUpdateDTO): Promise<ItemDTO>;
   abstract hideItem(id: string): Promise<void>;
   abstract restoreItem(id: string): Promise<ItemDTO>;
+  abstract deleteItemPermanently(id: string, force: boolean): Promise<void>;
 }
