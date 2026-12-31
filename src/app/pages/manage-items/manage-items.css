@@ -62,6 +62,10 @@ app-confirm-button {
   gap: 0.25rem;
 }
 
+app-delete-item-form {
+  flex-basis: 100%;
+}
+
 .pages {
   justify-content: center;
   margin-top: 1rem;

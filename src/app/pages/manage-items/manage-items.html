@@ -38,6 +38,13 @@
                   [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
                   (confirmed)="restore(item)"
                 />
+                <button
+                  type="button"
+                  [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
+                  (click)="deletingId.set(item.id)"
+                >
+                  Delete forever…
+                </button>
               } @else {
                 <app-confirm-button
                   [label]="busyIds().has(item.id) ? 'Saving…' : 'Hide'"
@@ -46,6 +53,14 @@
                 />
               }
             </div>
+            @if (deletingId() === item.id && item.hiddenAt) {
+              <app-delete-item-form
+                [item]="item"
+                [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
+                (confirmed)="deleteForever(item)"
+                (closed)="deletingId.set(undefined)"
+              />
+            }
           </li>
         }
       </ul>

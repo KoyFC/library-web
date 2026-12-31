@@ -12,6 +12,7 @@ import { toItemSlug } from '#app/routes/item-slug';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';
+import { DeleteItemUseCase } from '#contexts/items/application/usecases/delete-item.usecase';
 import { FindAllItemsUseCase } from '#contexts/items/application/usecases/find-all-items.usecase';
 import { HideItemUseCase } from '#contexts/items/application/usecases/hide-item.usecase';
 import { RestoreItemUseCase } from '#contexts/items/application/usecases/restore-item.usecase';
@@ -25,9 +26,10 @@ import {
   toListParams,
   toListQuery,
 } from './item-list-filters';
+import { DeleteItemForm } from './delete-item-form/delete-item-form';
 
 @Component({
-  imports: [ConfirmButton, FormField, RouterLink, SelectInput, Skeleton, TextInput],
+  imports: [ConfirmButton, DeleteItemForm, FormField, RouterLink, SelectInput, Skeleton, TextInput],
   selector: 'app-manage-items',
   styleUrl: './manage-items.css',
   templateUrl: './manage-items.html',
@@ -36,6 +38,7 @@ export class ManageItems {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly findAllItemsUseCase = inject(FindAllItemsUseCase);
+  private readonly deleteItemUseCase = inject(DeleteItemUseCase);
   private readonly hideItemUseCase = inject(HideItemUseCase);
   private readonly restoreItemUseCase = inject(RestoreItemUseCase);
   private readonly catalogCache = inject(CatalogCacheService);
@@ -45,6 +48,8 @@ export class ManageItems {
   // Items with a request in progress, so only their buttons are blocked
   protected readonly busyIds = signal<ReadonlySet<string>>(new Set());
 
+  // The hidden item whose delete panel is open
+  protected readonly deletingId = signal<string | undefined>(undefined);
   protected readonly showOptions = SHOW_OPTIONS;
   protected readonly typeLabels = TYPE_LABELS;
   protected readonly toItemSlug = toItemSlug;
@@ -95,6 +100,18 @@ export class ManageItems {
 
   protected restore(item: Item): void {
     this.runChange(item.id, () => this.restoreItemUseCase.execute(item.id), 'Item restored');
+  }
+
+  protected async deleteForever(item: Item): Promise<void> {
+    // Only when the panel was warning about copies out
+    const force = item.totalCopies - item.availableCopies > 0;
+    await this.runChange(
+      item.id,
+      () => this.deleteItemUseCase.execute({ id: item.id, force }),
+      'Item deleted',
+    );
+    // Also after an error: the admin has to open it again and read the new warning
+    this.deletingId.set(undefined);
   }
 
   private async runChange(
