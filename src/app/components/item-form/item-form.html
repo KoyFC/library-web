@@ -4,8 +4,14 @@
   <app-text-input label="Author" [formField]="itemForm.creator" />
   <app-textarea-input label="Description (optional)" [formField]="itemForm.description" />
   <app-text-input label="Total copies" type="number" [formField]="itemForm.totalCopies" />
+  @if (item()) {
+    <p>
+      {{ copiesOut() }} {{ copiesOut() === 1 ? 'copy is' : 'copies are' }} out (on loan or
+      reserved). Lost copies are already taken off the total
+    </p>
+  }
 
-  <button type="submit" [disabled]="itemForm().submitting()">
+  <button type="submit" [disabled]="itemForm().submitting() || disabled()">
     {{ itemForm().submitting() ? 'Saving…' : submitLabel() }}
   </button>
 </form>
