@@ -1,6 +1,10 @@
 import { computed, inject, linkedSignal, Service } from '@angular/core';
 import { SessionService } from '#app/services/session/session.service';
-import { CatalogQuery, haveSameQuery, LoadedCatalog } from '#app/pages/catalog/catalog-preview';
+import {
+  CatalogQuery,
+  haveSameQuery,
+  LoadedCatalog,
+} from '#app/pages/catalog/catalog/catalog-preview';
 
 const MAX_SAVED_CATALOGS = 10;
 

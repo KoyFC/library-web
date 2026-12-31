@@ -7,7 +7,7 @@ import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
 import { TYPE_LABELS } from '#app/components/item-card/item-card';
 import { Skeleton } from '#app/components/skeleton/skeleton';
-import { readPageFromUrl } from '#app/pages/catalog/catalog-filters';
+import { readPageFromUrl } from '#app/pages/catalog/catalog/catalog-filters';
 import { toItemSlug } from '#app/routes/item-slug';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
