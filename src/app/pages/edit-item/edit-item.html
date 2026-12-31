@@ -1,0 +1,23 @@
+<a routerLink="/admin/items">Back to Manage items</a>
+
+<h1>Edit item</h1>
+
+@if (!session.isAdmin()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>Only admins can see this</p>
+} @else if (loadedItem(); as item) {
+  <app-item-form
+    submitLabel="Save changes"
+    [item]="item"
+    [disabled]="itemRequest.isLoading()"
+    [save]="saveItem"
+  />
+} @else if (notFound()) {
+  <p>This item does not exist</p>
+} @else if (itemRequest.error()) {
+  <p>Could not load the item</p>
+  <button type="button" (click)="itemRequest.reload()">Try again</button>
+} @else {
+  <p class="visually-hidden" role="status">Loading…</p>
+  <app-skeleton height="12rem" />
+}
