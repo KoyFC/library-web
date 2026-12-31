@@ -1,0 +1,17 @@
+<form novalidate (submit)="handleSubmit($event)">
+  <p>
+    Delete <strong>{{ item().title }}</strong> forever? This can't be undone. Its loans keep the
+    title
+  </p>
+  @if (copiesOut()) {
+    <p class="warning">
+      {{ copiesOut() }} {{ copiesOut() === 1 ? 'copy is' : 'copies are' }} out. Reservations will be
+      rejected, and copies returned later won't go back to the stock
+    </p>
+  }
+  <app-text-input label="Write the title to confirm" [formField]="titleForm.title" />
+  <button type="submit" [disabled]="disabled() || !matches()">
+    {{ disabled() ? 'Deleting…' : 'Delete forever' }}
+  </button>
+  <button type="button" (click)="closed.emit()">Back</button>
+</form>
