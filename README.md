@@ -28,6 +28,12 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 - `src/contexts/`: one folder per topic, with `application` (use cases and services), `domain` (entities, DTOs, mappers) and `infrastructure` (repositories)
 - `src/app/`: pages, components, routes, guards, interceptors and services
 
+A page has a route. A component is used with its tag inside a template
+
+- `pages/`: `admin`, `auth`, `catalog`, `home` and `loans`
+- `components/`: `forms`, `items`, `loans`, `layout` and `shared`
+- `routes/admin.routes.ts`: every `/admin` route
+
 ## Import aliases
 
 `#app/*`, `#contexts/*` and `#environment` are defined in `imports` in `package.json`. Use them for imports from another folder, and `./` for files next to each other
@@ -40,6 +46,7 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 - A page for each item, to reserve it
 - "My loans", to see what you have, cancel a reservation and report a return
 - "Manage loans" for admins: hand over, reject, confirm returns, settle disputes and mark items as lost, with filters
+- "Manage items" for admins: create, edit, hide, restore and delete items
 - After logging in, the page you were trying to open
 - Show API errors and successful log ins and sign ups in toasts, and reuse the same `TextInput` in every form
 
@@ -55,6 +62,23 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 - The page is loaded again when you come back to the tab. If that fails, the last list stays on screen
 - The last answers are kept while the web is open (`catalog-cache.service.ts`), so going back to the catalog shows the list at once, at the same scroll position. They are dropped when the user changes, and after any action on a loan
 - The whole card is a link to the item
+
+## Manage items
+
+`/admin/items` is only for admins. The web hides it, and the API checks the role on every request
+
+- It lists visible and hidden items, 24 per page. The search, the "Show" filter and the page live in the URL, and the API filters
+- "New item" and "Edit" use the same form
+- Every change asks for a second click, or writing the title. Only one request is sent per item
+- If creating gets no clear answer, the web says the item may exist, to not repeat it
+
+### Total copies
+
+Lost copies are already taken off the total, and the total can't be lower than the copies out (on loan or reserved). When saving, the web also sends the total it showed. If it changed meanwhile, nothing is saved: the form shows the new total and keeps what you wrote
+
+### Deleting permanently
+
+Only for hidden items, after writing the title. With copies out, the panel warns that reservations will be rejected, and only then sends `force`. The loans keep the title, with no link
 
 ## Item page
 
@@ -97,9 +121,8 @@ A visitor who opens a page that needs a session goes to the login, which remembe
 
 ## Next steps
 
-1. **Admin**: create, edit, hide, restore and delete items
-2. **Admin**: list, create and edit users
-3. **Admin**: a separate admin panel
-4. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
+1. **Admin**: list, create and edit users
+2. **Admin**: a separate admin panel
+3. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
 Missing in the API: deleting users, editing your own profile, and paginated lists for users and loans
