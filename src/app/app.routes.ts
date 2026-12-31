@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { DashboardLayout } from './components/dashboard-layout/dashboard-layout';
+import { DashboardLayout } from './components/layout/dashboard-layout/dashboard-layout';
 import { Home } from './pages/home/home';
 import { adminRoutes } from './routes/admin.routes';
 import { authRoutes } from './routes/auth.routes';
