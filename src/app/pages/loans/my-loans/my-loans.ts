@@ -8,7 +8,7 @@ import { ToastService } from '#app/services/toast/toast.service';
 import { FindMyLoansUseCase } from '#contexts/loans/application/usecases/find-my-loans.usecase';
 import { RunLoanActionUseCase } from '#contexts/loans/application/usecases/run-loan-action.usecase';
 import { LoanAction } from '#contexts/loans/domain/entities/loan.entity';
-import { groupLoans } from './loan-groups';
+import { groupLoans } from '#app/pages/loans/loan-groups';
 
 const MESSAGES: Partial<Record<LoanAction, string>> = {
   cancel: 'Reservation cancelled',

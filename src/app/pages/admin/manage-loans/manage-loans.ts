@@ -8,7 +8,7 @@ import { ReasonForm } from '#app/components/reason-form/reason-form';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { AdminButton, adminButtons } from '#app/pages/admin/manage-loans/admin-buttons';
 import { filterLoans, LOAN_VIEWS, LoanFilters } from '#app/pages/admin/manage-loans/loan-filters';
-import { groupLoans } from '#app/pages/my-loans/loan-groups';
+import { groupLoans } from '#app/pages/loans/loan-groups';
 import { CatalogCacheService } from '#app/services/catalog-cache/catalog-cache.service';
 import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';
