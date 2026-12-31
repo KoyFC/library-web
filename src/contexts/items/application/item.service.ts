@@ -27,6 +27,14 @@ export class ItemService {
     return this.mapper.toEntity(await this.repository.createItem(dto));
   }
 
+  async updateItem(id: string, newItem: NewItem, expectedTotalCopies: number): Promise<Item> {
+    const dto = {
+      ...this.newItemMapper.toDTO(newItem),
+      expected_total_copies: expectedTotalCopies,
+    };
+    return this.mapper.toEntity(await this.repository.updateItem(id, dto));
+  }
+
   hideItem(id: string): Promise<void> {
     return this.repository.hideItem(id);
   }
