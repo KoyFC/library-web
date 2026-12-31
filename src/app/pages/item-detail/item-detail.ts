@@ -121,8 +121,7 @@ export class ItemDetail {
       );
       // The saved copies are old now, here and in the catalog
       this.catalogCache.clear();
-      const state = this.location.getState() as object;
-      this.location.replaceState(this.location.path(), '', { ...state, item: undefined });
+      this.forgetSavedItem();
       this.toastService.showSuccess('Item reserved');
     } catch {
       // The toast is already on screen. Our data may be old, so ask again
@@ -131,5 +130,11 @@ export class ItemDetail {
     } finally {
       this.reserving.set(false);
     }
+  }
+
+  // The item kept in the history would be shown again when coming back
+  protected forgetSavedItem(): void {
+    const state = this.location.getState() as object;
+    this.location.replaceState(this.location.path(), '', { ...state, item: undefined });
   }
 }

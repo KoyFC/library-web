@@ -49,6 +49,9 @@ li .hidden-item {
 }
 
 .actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
   margin-left: auto;
 }
 

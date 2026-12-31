@@ -11,6 +11,11 @@
     <p class="type">{{ typeLabels[item.type] }}</p>
     <h1>{{ item.title }}</h1>
     <p class="creator">{{ item.creator }}</p>
+    @if (session.isAdmin()) {
+      <p>
+        <a [routerLink]="['/admin/items', item.id, 'edit']" (click)="forgetSavedItem()">Edit</a>
+      </p>
+    }
     @if (item.description) {
       <p>{{ item.description }}</p>
     }
