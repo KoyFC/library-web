@@ -30,6 +30,21 @@
                 <p class="hidden-item">Hidden</p>
               }
             </div>
+            <div class="actions">
+              @if (item.hiddenAt) {
+                <app-confirm-button
+                  [label]="busyIds().has(item.id) ? 'Saving…' : 'Restore'"
+                  [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
+                  (confirmed)="restore(item)"
+                />
+              } @else {
+                <app-confirm-button
+                  [label]="busyIds().has(item.id) ? 'Saving…' : 'Hide'"
+                  [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
+                  (confirmed)="hide(item)"
+                />
+              }
+            </div>
           </li>
         }
       </ul>
