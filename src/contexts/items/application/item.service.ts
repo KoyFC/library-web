@@ -2,13 +2,16 @@ import { inject, Service } from '@angular/core';
 import { Item } from '#contexts/items/domain/entities/item.entity';
 import { ItemPage } from '#contexts/items/domain/entities/item-page.entity';
 import { ItemQuery } from '#contexts/items/domain/entities/item-filters.entity';
+import { NewItem } from '#contexts/items/domain/entities/new-item.entity';
 import { ItemMapper } from '#contexts/items/domain/mappers/item.mapper';
+import { NewItemMapper } from '#contexts/items/domain/mappers/new-item.mapper';
 import { ItemRepository } from '#contexts/items/infrastructure/item.repository.contract';
 
 @Service()
 export class ItemService {
   private readonly repository = inject(ItemRepository);
   private readonly mapper = new ItemMapper();
+  private readonly newItemMapper = new NewItemMapper();
 
   async findItemPage(query: ItemQuery, abortSignal?: AbortSignal): Promise<ItemPage> {
     const { items, total } = await this.repository.findItemPage(query, abortSignal);
@@ -17,5 +20,10 @@ export class ItemService {
 
   async findItemById(id: string, abortSignal?: AbortSignal): Promise<Item> {
     return this.mapper.toEntity(await this.repository.findItemById(id, abortSignal));
+  }
+
+  async createItem(newItem: NewItem): Promise<Item> {
+    const dto = this.newItemMapper.toDTO(newItem);
+    return this.mapper.toEntity(await this.repository.createItem(dto));
   }
 }
