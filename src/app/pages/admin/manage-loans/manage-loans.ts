@@ -4,7 +4,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { ConfirmButton } from '#app/components/confirm-button/confirm-button';
 import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
-import { ReasonForm } from '#app/components/reason-form/reason-form';
+import { ReasonForm } from '#app/components/loans/reason-form/reason-form';
 import { Skeleton } from '#app/components/skeleton/skeleton';
 import { AdminButton, adminButtons } from '#app/pages/admin/manage-loans/admin-buttons';
 import { filterLoans, LOAN_VIEWS, LoanFilters } from '#app/pages/admin/manage-loans/loan-filters';
