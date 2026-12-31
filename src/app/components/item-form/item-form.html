@@ -1,0 +1,11 @@
+<form novalidate (submit)="handleSubmit($event)">
+  <app-select-input label="Type" [options]="typeOptions" [formField]="itemForm.type" />
+  <app-text-input label="Title" [formField]="itemForm.title" />
+  <app-text-input label="Author" [formField]="itemForm.creator" />
+  <app-textarea-input label="Description (optional)" [formField]="itemForm.description" />
+  <app-text-input label="Total copies" type="number" [formField]="itemForm.totalCopies" />
+
+  <button type="submit" [disabled]="itemForm().submitting()">
+    {{ itemForm().submitting() ? 'Saving…' : submitLabel() }}
+  </button>
+</form>

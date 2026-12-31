@@ -16,7 +16,7 @@ export class TextInput implements FormValueControl<string> {
 
   // Set by the parent
   readonly label = input.required<string>();
-  readonly type = input<'text' | 'email' | 'password' | 'search'>('text');
+  readonly type = input<'text' | 'email' | 'password' | 'search' | 'number'>('text');
   readonly autocomplete = input('off');
 
   // Waits until the user leaves the field or tries to submit
