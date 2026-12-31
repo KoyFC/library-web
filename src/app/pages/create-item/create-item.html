@@ -1,0 +1,15 @@
+<a routerLink="/admin/items">Back to Manage items</a>
+
+<h1>New item</h1>
+
+@if (!session.isAdmin()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>Only admins can see this</p>
+} @else {
+  <app-item-form submitLabel="Create item" [save]="createItem" />
+  @if (maybeCreated()) {
+    <p class="error" role="alert">
+      The item may have been created. Check Manage items before trying again
+    </p>
+  }
+}
