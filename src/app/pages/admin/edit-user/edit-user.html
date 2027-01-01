@@ -13,6 +13,9 @@
       {{ userForm().submitting() ? 'Saving…' : 'Save changes' }}
     </button>
   </form>
+  @if (isOwnAccount()) {
+    <a routerLink="/account/password">Change password</a>
+  }
 
   <!-- Outside the other form: a form cannot be inside another one -->
   @let user = userRequest.value();

@@ -6,7 +6,7 @@
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>Only admins can see this</p>
 } @else {
-  <p>New users are members</p>
+  <p>New users are members. They can change this password after logging in</p>
   <form novalidate (submit)="handleSubmit($event)">
     <app-text-input label="Name" [formField]="userForm.name" />
     <app-text-input label="Email" type="email" [formField]="userForm.email" />

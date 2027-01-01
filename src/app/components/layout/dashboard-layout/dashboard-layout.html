@@ -16,6 +16,7 @@
     } @else {
       <span>{{ user.name }}</span>
     }
+    <a routerLink="/account/password">Change password</a>
     <button type="button" (click)="handleLogout()">Log out</button>
   } @else {
     <a routerLink="/auth/login">Log in</a>
