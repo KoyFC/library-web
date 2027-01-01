@@ -1,0 +1,20 @@
+<form novalidate (submit)="handleSubmit($event)">
+  @if (role() === 'member') {
+    <p>
+      <strong>{{ name() }}</strong> will be able to manage items, loans and users, and see
+      everyone's name and email
+    </p>
+  } @else {
+    <p>
+      <strong>{{ name() }}</strong> will stop being an admin right away
+    </p>
+  }
+  <p>
+    To confirm, write <strong>{{ email() }}</strong>
+  </p>
+  <app-text-input label="Email to confirm" [formField]="confirmForm.email" />
+  <button type="submit" [disabled]="disabled() || !matches()">
+    {{ role() === 'member' ? 'Make admin' : 'Remove admin' }}
+  </button>
+  <button type="button" (click)="closed.emit()">Back</button>
+</form>
