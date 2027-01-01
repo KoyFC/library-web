@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from '#app/guards/admin-guard';
+import { AddUser } from '#app/pages/admin/add-user/add-user';
 import { CreateItem } from '#app/pages/admin/create-item/create-item';
 import { EditItem } from '#app/pages/admin/edit-item/edit-item';
 import { ManageItems } from '#app/pages/admin/manage-items/manage-items';
@@ -11,5 +12,6 @@ export const adminRoutes: Routes = [
   { path: 'admin/items/new', canActivate: [adminGuard], component: CreateItem },
   { path: 'admin/items/:id/edit', canActivate: [adminGuard], component: EditItem },
   { path: 'admin/loans', canActivate: [adminGuard], component: ManageLoans },
-  { path: 'admin/users', canActivate: [adminGuard], component: ManageUsers }
+  { path: 'admin/users', canActivate: [adminGuard], component: ManageUsers },
+  { path: 'admin/users/new', canActivate: [adminGuard], component: AddUser }
 ];
