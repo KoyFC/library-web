@@ -10,7 +10,7 @@ export class ItemMapper implements Mapper<Item, ItemDTO> {
       total_copies: totalCopies,
       available_copies: availableCopies,
       created_at: createdAt.toISOString(),
-      hidden_at: hiddenAt?.toISOString() ?? null,
+      hidden_at: hiddenAt?.toISOString() ?? null
     };
   }
 
@@ -22,7 +22,7 @@ export class ItemMapper implements Mapper<Item, ItemDTO> {
       availableCopies: available_copies,
       createdAt: new Date(created_at),
       hiddenAt: hidden_at ? new Date(hidden_at) : null,
-      fetchedAt: new Date(),
+      fetchedAt: new Date()
     };
   }
 }

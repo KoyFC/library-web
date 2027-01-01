@@ -25,8 +25,8 @@ describe('LogoutUseCase', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SessionLock, useClass: FakeSessionLock },
-        { provide: AuthRepository, useClass: AuthHttpRepository },
-      ],
+        { provide: AuthRepository, useClass: AuthHttpRepository }
+      ]
     });
     useCase = TestBed.inject(LogoutUseCase);
     session = TestBed.inject(SessionService);
@@ -39,8 +39,8 @@ describe('LogoutUseCase', () => {
         email: 'ana@example.com',
         name: 'Ana',
         role: 'member',
-        createdAt: new Date(),
-      },
+        createdAt: new Date()
+      }
     });
   });
 
@@ -70,7 +70,7 @@ describe('LogoutUseCase', () => {
   it('waits for the task holding the lock', async () => {
     let release = () => {};
     const holding = TestBed.inject(SessionLock).run(
-      () => new Promise<void>((resolve) => (release = resolve)),
+      () => new Promise<void>((resolve) => (release = resolve))
     );
     const done = useCase.execute();
     await nextRequest();

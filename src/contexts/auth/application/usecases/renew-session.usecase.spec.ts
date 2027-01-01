@@ -23,8 +23,8 @@ describe('RenewSessionUseCase', () => {
       email: 'ana@example.com',
       name: 'Ana',
       role: 'member',
-      createdAt: new Date(),
-    },
+      createdAt: new Date()
+    }
   };
   let useCase: RenewSessionUseCase;
   let session: SessionService;
@@ -42,8 +42,8 @@ describe('RenewSessionUseCase', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SessionLock, useClass: FakeSessionLock },
-        { provide: AuthRepository, useClass: AuthHttpRepository },
-      ],
+        { provide: AuthRepository, useClass: AuthHttpRepository }
+      ]
     });
     useCase = TestBed.inject(RenewSessionUseCase);
     session = TestBed.inject(SessionService);

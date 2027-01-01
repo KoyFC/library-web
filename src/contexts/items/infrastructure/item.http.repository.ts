@@ -18,16 +18,16 @@ export class ItemHttpRepository extends ItemRepository {
       this.http.get<ItemPageDTO>(this.url, {
         params: toQueryParams(query),
         // Without it, a request with no answer would load forever
-        timeout: 20_000,
+        timeout: 20_000
       }),
-      abortSignal,
+      abortSignal
     );
   }
 
   override findItemById(id: string, abortSignal?: AbortSignal): Promise<ItemDTO> {
     return sendRequest(
       this.http.get<ItemDTO>(`${this.url}/${encodeURIComponent(id)}`, { timeout: 20_000 }),
-      abortSignal,
+      abortSignal
     );
   }
 

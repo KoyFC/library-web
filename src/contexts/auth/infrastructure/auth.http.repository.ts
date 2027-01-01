@@ -28,8 +28,8 @@ export class AuthHttpRepository extends AuthRepository {
         `${this.url}/refresh`,
         { refresh_token: refreshToken },
         // Other tabs and the logout wait for this
-        { timeout: 20_000 },
-      ),
+        { timeout: 20_000 }
+      )
     );
   }
 

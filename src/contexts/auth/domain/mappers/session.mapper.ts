@@ -10,7 +10,7 @@ export class SessionMapper implements Mapper<Session, SessionDTO> {
     return {
       token: entity.token,
       refresh_token: entity.refreshToken,
-      user: this.userMapper.toDTO(entity.user),
+      user: this.userMapper.toDTO(entity.user)
     };
   }
 
@@ -18,7 +18,7 @@ export class SessionMapper implements Mapper<Session, SessionDTO> {
     return {
       token: dto.token,
       refreshToken: dto.refresh_token,
-      user: this.userMapper.toEntity(dto.user),
+      user: this.userMapper.toEntity(dto.user)
     };
   }
 }

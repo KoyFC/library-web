@@ -16,7 +16,7 @@ describe('LoadCurrentUserUseCase', () => {
     email: 'ana@example.com',
     name: 'Ana Maria',
     role: 'admin',
-    created_at: '2026-01-01T00:00:00.000Z',
+    created_at: '2026-01-01T00:00:00.000Z'
   };
   let useCase: LoadCurrentUserUseCase;
   let session: SessionService;
@@ -31,8 +31,8 @@ describe('LoadCurrentUserUseCase', () => {
         email: 'ana@example.com',
         name: 'Ana',
         role: 'member',
-        createdAt: new Date(),
-      },
+        createdAt: new Date()
+      }
     });
 
   beforeEach(() => {
@@ -42,8 +42,8 @@ describe('LoadCurrentUserUseCase', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SessionLock, useClass: FakeSessionLock },
-        { provide: UserRepository, useClass: UserHttpRepository },
-      ],
+        { provide: UserRepository, useClass: UserHttpRepository }
+      ]
     });
     useCase = TestBed.inject(LoadCurrentUserUseCase);
     session = TestBed.inject(SessionService);

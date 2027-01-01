@@ -14,7 +14,7 @@ export class LoanHttpRepository extends LoanRepository {
   override findMyLoans(abortSignal?: AbortSignal): Promise<LoanDTO[]> {
     return sendRequest(
       this.http.get<LoanDTO[]>(`${this.url}/me`, { timeout: 20_000 }),
-      abortSignal,
+      abortSignal
     );
   }
 
@@ -26,7 +26,7 @@ export class LoanHttpRepository extends LoanRepository {
   override findAll(abortSignal?: AbortSignal): Promise<LoanWithUserDTO[]> {
     return sendRequest(
       this.http.get<LoanWithUserDTO[]>(this.url, { timeout: 20_000 }),
-      abortSignal,
+      abortSignal
     );
   }
 

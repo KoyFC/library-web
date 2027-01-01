@@ -61,7 +61,7 @@ const OPEN_STATUSES: LoanStatus[] = [
   'on_loan',
   'pickup_disputed',
   'return_reported',
-  'return_disputed',
+  'return_disputed'
 ];
 
 export function isOpenLoan({ status }: Loan): boolean {

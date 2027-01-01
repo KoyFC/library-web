@@ -30,7 +30,7 @@ export class ItemService {
   async updateItem(id: string, newItem: NewItem, expectedTotalCopies: number): Promise<Item> {
     const dto = {
       ...this.newItemMapper.toDTO(newItem),
-      expected_total_copies: expectedTotalCopies,
+      expected_total_copies: expectedTotalCopies
     };
     return this.mapper.toEntity(await this.repository.updateItem(id, dto));
   }

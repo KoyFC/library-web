@@ -4,7 +4,7 @@ import { toApiError } from './to-api-error';
 // Turns the Observable into a Promise with our own error type
 export async function sendRequest<T>(
   request: Observable<T>,
-  abortSignal?: AbortSignal,
+  abortSignal?: AbortSignal
 ): Promise<T> {
   // Unsubscribing is what cancels an HttpClient request
   const cancellableRequest = abortSignal

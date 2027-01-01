@@ -28,7 +28,7 @@ export class LoanMapper implements Mapper<Loan, LoanDTO> {
       status_since: statusSince.toISOString(),
       borrowed_at: borrowedAt?.toISOString() ?? null,
       due_at: dueAt?.toISOString() ?? null,
-      returned_at: returnedAt?.toISOString() ?? null,
+      returned_at: returnedAt?.toISOString() ?? null
     };
   }
 
@@ -61,7 +61,7 @@ export class LoanMapper implements Mapper<Loan, LoanDTO> {
       statusSince: new Date(status_since),
       borrowedAt: borrowed_at ? new Date(borrowed_at) : null,
       dueAt: due_at ? new Date(due_at) : null,
-      returnedAt: returned_at ? new Date(returned_at) : null,
+      returnedAt: returned_at ? new Date(returned_at) : null
     };
   }
 }
