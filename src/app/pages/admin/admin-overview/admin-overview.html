@@ -12,10 +12,21 @@
     <li>Overdue: {{ overview.overdueLoans }}</li>
   </ul>
   <a routerLink="/admin/loans">Manage loans</a>
+
+  <h2>Items</h2>
+  <p>Total, with hidden ones: {{ overview.totalItems }}</p>
+  <a routerLink="/admin/items">Manage items</a>
+
+  <h2>Users</h2>
+  <p>Total: {{ overview.totalUsers }}</p>
+  <a routerLink="/admin/users">Manage users</a>
 } @else if (overviewRequest.error()) {
   <p>Could not load the overview</p>
   <button type="button" (click)="overviewRequest.reload()">Try again</button>
 } @else {
   <p class="visually-hidden" role="status">Loading…</p>
-  <app-skeleton height="12rem" />
+  <!-- One for each block: loans, items and users -->
+  <app-skeleton height="9rem" />
+  <app-skeleton height="6rem" />
+  <app-skeleton height="6rem" />
 }
