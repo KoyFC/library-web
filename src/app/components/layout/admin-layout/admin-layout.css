@@ -1,0 +1,32 @@
+/* The menu on the left and the page on the right */
+:host {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 2rem;
+}
+
+nav {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  border-right: 1px solid #ddd;
+  border-bottom: none;
+}
+
+.active {
+  font-weight: bold;
+}
+
+/* No room for two columns: the menu goes on top */
+@media (max-width: 45rem) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  nav {
+    flex-flow: row wrap;
+    border-right: none;
+    border-bottom: 1px solid #ddd;
+  }
+}
