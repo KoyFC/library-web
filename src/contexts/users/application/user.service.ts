@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
 import { User } from '#contexts/users/domain/entities/user.entity';
+import { UserChanges } from '#contexts/users/domain/entities/user-changes.entity';
 import { UserPage } from '#contexts/users/domain/entities/user-page.entity';
 import { UserQuery } from '#contexts/users/domain/entities/user-query.entity';
 import { CreateUserMapper } from '#contexts/users/domain/mappers/create-user.mapper';
@@ -25,5 +26,13 @@ export class UserService {
   async createUser(newUser: CreateUser): Promise<User> {
     const dto = this.createUserMapper.toDTO(newUser);
     return this.mapper.toEntity(await this.repository.createUser(dto));
+  }
+
+  async findUserById(id: string, abortSignal?: AbortSignal): Promise<User> {
+    return this.mapper.toEntity(await this.repository.findUserById(id, abortSignal));
+  }
+
+  async updateUser(id: string, changes: UserChanges): Promise<User> {
+    return this.mapper.toEntity(await this.repository.updateUser(id, changes));
   }
 }

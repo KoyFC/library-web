@@ -6,6 +6,7 @@ import { toQueryParams } from '#contexts/shared/infrastructure/to-query-params';
 import { CreateUserDTO } from '#contexts/users/domain/dtos/create-user.dto';
 import { PublicUserDTO } from '#contexts/users/domain/dtos/public-user.dto';
 import { UserPageDTO } from '#contexts/users/domain/dtos/user-page.dto';
+import { UserChanges } from '#contexts/users/domain/entities/user-changes.entity';
 import { UserQuery } from '#contexts/users/domain/entities/user-query.entity';
 import { UserRepository } from './user.repository.contract';
 
@@ -32,5 +33,15 @@ export class UserHttpRepository extends UserRepository {
   // Cancelling a POST does not undo it so no abortSignal
   override createUser(newUser: CreateUserDTO): Promise<PublicUserDTO> {
     return sendRequest(this.http.post<PublicUserDTO>(this.url, newUser, { timeout: 20_000 }));
+  }
+
+  override findUserById(id: string, abortSignal?: AbortSignal): Promise<PublicUserDTO> {
+    const url = `${this.url}/${encodeURIComponent(id)}`;
+    return sendRequest(this.http.get<PublicUserDTO>(url, { timeout: 20_000 }), abortSignal);
+  }
+
+  override updateUser(id: string, changes: UserChanges): Promise<PublicUserDTO> {
+    const url = `${this.url}/${encodeURIComponent(id)}`;
+    return sendRequest(this.http.patch<PublicUserDTO>(url, changes, { timeout: 20_000 }));
   }
 }
