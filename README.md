@@ -28,7 +28,7 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 - `src/contexts/`: one folder per topic, with `application` (use cases and services), `domain` (entities, DTOs, mappers) and `infrastructure` (repositories)
 - `src/app/`: pages, components, routes, guards, interceptors and services
 
-A page has a route. A component is used with its tag inside a template
+A page has a route. A component is used with its tag inside a template. A layout wraps other pages with a `<router-outlet />`, and lives in `components/layout/`
 
 - `pages/`: `account`, `admin`, `auth`, `catalog`, `home` and `loans`
 - `components/`: `forms`, `items`, `loans`, `layout`, `shared` and `users`
@@ -45,6 +45,7 @@ A page has a route. A component is used with its tag inside a template
 - Catalog of books and videogames with search, type and availability filters, sorting and pages, only for logged-in users
 - A page for each item, to reserve it
 - "My loans", to see what you have, cancel a reservation and report a return
+- An admin panel, with its own menu and a summary of pending loans, items and users
 - "Manage loans" for admins: hand over, reject, confirm returns, settle disputes and mark items as lost, with filters
 - "Manage items" for admins: create, edit, hide, restore and delete items
 - "Manage users" for admins: search, create and edit users, and give or remove the admin role
@@ -64,6 +65,15 @@ A page has a route. A component is used with its tag inside a template
 - The page is loaded again when you come back to the tab. If that fails, the last list stays on screen
 - The last answers are kept while the web is open (`catalog-cache.service.ts`), so going back to the catalog shows the list at once, at the same scroll position. They are dropped when the user changes, and after any action on a loan
 - The whole card is a link to the item
+
+## Admin panel
+
+`/admin` groups Manage items, Manage loans and Manage users, with a menu on the side. Only admins see its link, and the API checks the role on every request
+
+- The role is checked again every time you change page inside the panel (`canActivateChild` in `admin.routes.ts`)
+- The overview counts reservations to hand over, returns and disputes, and overdue loans, like the "Show" filter of Manage loans. An overdue loan with a reported return or a dispute is in both counts. It loads every loan to count them
+- It also shows how many items, with hidden ones, and users there are
+- If one of its requests fails, the whole overview offers to try again
 
 ## Manage items
 
@@ -137,7 +147,7 @@ A visitor who opens a page that needs a session goes to the login, which remembe
 
 ## Next steps
 
-1. **Admin**: a separate admin panel
+1. **Design**: restyle the web
 2. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
 Missing in the API: deleting users, recovering a forgotten password, editing your own name and email as a member, and a paginated list of loans
