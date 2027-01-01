@@ -16,6 +16,32 @@ export type CatalogFiltersForm = {
 
 export const DEFAULT_PAGE_SIZE = 12;
 
+// The choices of each field. The empty value is the default one
+export const TYPE_OPTIONS = [
+  { value: '', label: 'All types' },
+  { value: 'book', label: 'Books' },
+  { value: 'game', label: 'Videogames' }
+];
+
+export const SORT_OPTIONS = [
+  { value: '', label: 'Title' },
+  { value: 'creator', label: 'Author' },
+  { value: 'available', label: 'Available copies' },
+  { value: 'added', label: 'Date added' }
+];
+
+export const ORDER_OPTIONS = [
+  { value: '', label: 'Ascending' },
+  { value: 'desc', label: 'Descending' }
+];
+
+export const PAGE_SIZE_OPTIONS = [
+  { value: '6', label: '6' },
+  { value: '', label: '12' },
+  { value: '24', label: '24' },
+  { value: '48', label: '48' }
+];
+
 export const EMPTY_FILTERS: CatalogFiltersForm = {
   search: '',
   type: '',

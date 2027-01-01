@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { debounce, form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SelectInput, SelectOption } from '#app/components/forms/select-input/select-input';
+import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
 import { ItemCard } from '#app/components/items/item-card/item-card';
 import { Skeleton } from '#app/components/shared/skeleton/skeleton';
@@ -26,7 +26,11 @@ import {
   readFiltersFromUrl,
   readPageFromUrl,
   toItemQuery,
-  toUrlParams
+  toUrlParams,
+  ORDER_OPTIONS,
+  PAGE_SIZE_OPTIONS,
+  SORT_OPTIONS,
+  TYPE_OPTIONS
 } from './catalog-filters';
 import {
   CatalogQuery,
@@ -35,6 +39,8 @@ import {
   placeholders,
   previewCatalog
 } from './catalog-preview';
+
+type CatalogState = { query: CatalogQuery; loaded?: LoadedCatalog; failed: boolean };
 
 @Component({
   imports: [FormField, ItemCard, RouterLink, SelectInput, Skeleton, TextInput],
@@ -83,11 +89,8 @@ export class Catalog {
     }
   });
 
-  // Keeps the last page while loading, and also if reloading that same page fails
-  private readonly shownCatalog = linkedSignal<
-    { query: CatalogQuery; loaded?: LoadedCatalog; failed: boolean },
-    LoadedCatalog | undefined
-  >({
+  // The answer on screen. It stays while the next one loads
+  private readonly shownCatalog = linkedSignal<CatalogState, LoadedCatalog | undefined>({
     source: () => ({
       query: this.urlQuery(),
       loaded: this.catalogRequest.hasValue() ? this.catalogRequest.value() : undefined,
@@ -95,11 +98,12 @@ export class Catalog {
     }),
     computation: ({ query, loaded, failed }, previous) => {
       if (loaded) return loaded;
-      // Coming back to the catalog, there is no previous page yet but maybe a saved one
+
+      // Coming back to the catalog, there is no previous answer but maybe a saved one
       const lastCatalog = previous?.value ?? this.cache.find(query);
-      // An old page under a new query would look like its result
-      if (failed && !(lastCatalog && haveSameQuery(lastCatalog.query, query))) return undefined;
-      return lastCatalog;
+      // After an error, an old page would look like the result of the new query
+      const isAnotherQuery = !!lastCatalog && !haveSameQuery(lastCatalog.query, query);
+      return failed && isAnotherQuery ? undefined : lastCatalog;
     }
   });
 
@@ -128,27 +132,10 @@ export class Catalog {
 
   protected readonly filtered = computed(() => hasActiveFilters(this.typedFilters()));
 
-  protected readonly typeOptions: readonly SelectOption[] = [
-    { value: '', label: 'All types' },
-    { value: 'book', label: 'Books' },
-    { value: 'game', label: 'Videogames' }
-  ];
-  protected readonly sortOptions: readonly SelectOption[] = [
-    { value: '', label: 'Title' },
-    { value: 'creator', label: 'Author' },
-    { value: 'available', label: 'Available copies' },
-    { value: 'added', label: 'Date added' }
-  ];
-  protected readonly orderOptions: readonly SelectOption[] = [
-    { value: '', label: 'Ascending' },
-    { value: 'desc', label: 'Descending' }
-  ];
-  protected readonly pageSizeOptions: readonly SelectOption[] = [
-    { value: '6', label: '6' },
-    { value: '', label: '12' },
-    { value: '24', label: '24' },
-    { value: '48', label: '48' }
-  ];
+  protected readonly typeOptions = TYPE_OPTIONS;
+  protected readonly sortOptions = SORT_OPTIONS;
+  protected readonly orderOptions = ORDER_OPTIONS;
+  protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   protected readonly skeletonCards = computed(() => placeholders(getPageSize(this.typedFilters())));
 
   constructor() {
