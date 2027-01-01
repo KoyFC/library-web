@@ -71,3 +71,13 @@ app-delete-item-form {
   margin-top: 1rem;
   border-bottom: none;
 }
+
+/* The same space as the count and the list */
+.count-skeleton {
+  margin: 1rem 0;
+}
+
+.item-skeletons {
+  display: grid;
+  gap: 0.5rem;
+}

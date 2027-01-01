@@ -13,78 +13,86 @@
 
   @if (itemsRequest.hasValue()) {
     @let itemPage = itemsRequest.value();
-    @if (itemPage.items.length) {
-      <p>{{ itemPage.total }} {{ itemPage.total === 1 ? 'item' : 'items' }}</p>
-      <ul>
-        @for (item of itemPage.items; track item.id) {
-          <li>
-            <div>
-              <h2>
-                <a [routerLink]="['/catalog', toItemSlug(item)]">{{ item.title }}</a>
-              </h2>
-              <p>{{ item.creator }} · {{ typeLabels[item.type] }}</p>
-              <p>
-                {{ item.availableCopies }} of {{ item.totalCopies }} available ·
-                {{ item.totalCopies - item.availableCopies }} out
-              </p>
-              @if (item.hiddenAt) {
-                <p class="hidden-item">Hidden</p>
-              }
-            </div>
-            <div class="actions">
-              <a [routerLink]="['/admin/items', item.id, 'edit']">Edit</a>
-              @if (item.hiddenAt) {
-                <app-confirm-button
-                  [label]="busyIds().has(item.id) ? 'Saving…' : 'Restore'"
+    <div class="fade-in">
+      @if (itemPage.items.length) {
+        <p>{{ itemPage.total }} {{ itemPage.total === 1 ? 'item' : 'items' }}</p>
+        <ul>
+          @for (item of itemPage.items; track item.id) {
+            <li>
+              <div>
+                <h2>
+                  <a [routerLink]="['/catalog', toItemSlug(item)]">{{ item.title }}</a>
+                </h2>
+                <p>{{ item.creator }} · {{ typeLabels[item.type] }}</p>
+                <p>
+                  {{ item.availableCopies }} of {{ item.totalCopies }} available ·
+                  {{ item.totalCopies - item.availableCopies }} out
+                </p>
+                @if (item.hiddenAt) {
+                  <p class="hidden-item">Hidden</p>
+                }
+              </div>
+              <div class="actions">
+                <a [routerLink]="['/admin/items', item.id, 'edit']">Edit</a>
+                @if (item.hiddenAt) {
+                  <app-confirm-button
+                    [label]="busyIds().has(item.id) ? 'Saving…' : 'Restore'"
+                    [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
+                    (confirmed)="restore(item)"
+                  />
+                  <button
+                    type="button"
+                    [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
+                    (click)="deletingId.set(item.id)"
+                  >
+                    Delete forever…
+                  </button>
+                } @else {
+                  <app-confirm-button
+                    [label]="busyIds().has(item.id) ? 'Saving…' : 'Hide'"
+                    [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
+                    (confirmed)="hide(item)"
+                  />
+                }
+              </div>
+              @if (deletingId() === item.id && item.hiddenAt) {
+                <app-delete-item-form
+                  [item]="item"
                   [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
-                  (confirmed)="restore(item)"
+                  (confirmed)="deleteForever(item)"
+                  (closed)="deletingId.set(undefined)"
                 />
-                <button
-                  type="button"
-                  [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
-                  (click)="deletingId.set(item.id)"
-                >
-                  Delete forever…
-                </button>
-              } @else {
-                <app-confirm-button
-                  [label]="busyIds().has(item.id) ? 'Saving…' : 'Hide'"
-                  [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
-                  (confirmed)="hide(item)"
-                />
               }
-            </div>
-            @if (deletingId() === item.id && item.hiddenAt) {
-              <app-delete-item-form
-                [item]="item"
-                [disabled]="busyIds().has(item.id) || itemsRequest.isLoading()"
-                (confirmed)="deleteForever(item)"
-                (closed)="deletingId.set(undefined)"
-              />
-            }
-          </li>
-        }
-      </ul>
-      <nav class="pages" aria-label="Item pages">
-        <button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
-          Previous
-        </button>
-        <span>Page {{ page() }} of {{ totalPages() }}</span>
-        <button type="button" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">
-          Next
-        </button>
-      </nav>
-    } @else if (itemPage.total > 0) {
-      <p>This page does not exist</p>
-      <button type="button" (click)="goToPage(1)">Go to the first page</button>
-    } @else {
-      <p>No items found</p>
-    }
+            </li>
+          }
+        </ul>
+        <nav class="pages" aria-label="Item pages">
+          <button type="button" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
+            Previous
+          </button>
+          <span>Page {{ page() }} of {{ totalPages() }}</span>
+          <button type="button" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">
+            Next
+          </button>
+        </nav>
+      } @else if (itemPage.total > 0) {
+        <p>This page does not exist</p>
+        <button type="button" (click)="goToPage(1)">Go to the first page</button>
+      } @else {
+        <p>No items found</p>
+      }
+    </div>
   } @else if (itemsRequest.error()) {
     <p>Could not load the items</p>
     <button type="button" (click)="itemsRequest.reload()">Try again</button>
   } @else {
     <p class="visually-hidden" role="status">Loading…</p>
-    <app-skeleton height="4rem" />
+    <!-- The same shape as the count and a few items -->
+    <div class="count-skeleton"><app-skeleton width="5rem" height="1.5rem" /></div>
+    <div class="item-skeletons">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <app-skeleton height="5.75rem" />
+      }
+    </div>
   }
 }
