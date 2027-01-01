@@ -27,7 +27,7 @@ describe('Reserving', () => {
     total_copies: 3,
     available_copies: 3,
     created_at: '2026-01-01T00:00:00.000Z',
-    hidden_at: null,
+    hidden_at: null
   };
   let harness: RouterTestingHarness;
   let http: HttpTestingController;
@@ -50,13 +50,13 @@ describe('Reserving', () => {
       providers: [
         provideRouter(
           [{ path: 'catalog/:slug', component: ItemDetail }],
-          withComponentInputBinding(),
+          withComponentInputBinding()
         ),
         provideHttpClient(withInterceptors([errorsInterceptor])),
         provideHttpClientTesting(),
         { provide: ItemRepository, useClass: ItemHttpRepository },
-        { provide: LoanRepository, useClass: LoanHttpRepository },
-      ],
+        { provide: LoanRepository, useClass: LoanHttpRepository }
+      ]
     });
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(SessionService).save({
@@ -67,8 +67,8 @@ describe('Reserving', () => {
         email: 'ana@example.com',
         name: 'Ana',
         role: 'member',
-        createdAt: new Date(),
-      },
+        createdAt: new Date()
+      }
     });
     harness = await RouterTestingHarness.create(`/catalog/dune-${id}`);
     await settle();
@@ -108,7 +108,7 @@ describe('Reserving', () => {
       borrowed_at: null,
       due_at: null,
       returned_at: null,
-      overdue: false,
+      overdue: false
     });
     await settle();
     expect(harness.routeNativeElement!.textContent).toContain('2 of 3 available');

@@ -25,8 +25,8 @@ describe('authInterceptor', () => {
         email: 'ana@example.com',
         name: 'Ana',
         role: 'member',
-        createdAt: new Date(),
-      },
+        createdAt: new Date()
+      }
     });
 
   // Sends a request and returns the header it carried
@@ -53,8 +53,8 @@ describe('authInterceptor', () => {
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
         { provide: SessionLock, useClass: FakeSessionLock },
-        { provide: AuthRepository, useClass: AuthHttpRepository },
-      ],
+        { provide: AuthRepository, useClass: AuthHttpRepository }
+      ]
     });
     session = TestBed.inject(SessionService);
     client = TestBed.inject(HttpClient);

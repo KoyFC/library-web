@@ -13,7 +13,7 @@ describe('getBorrowBlockReason', () => {
     availableCopies: 1,
     createdAt: new Date(),
     hiddenAt: null,
-    fetchedAt: new Date(),
+    fetchedAt: new Date()
   };
   const loan: Loan = {
     id: '2',
@@ -29,7 +29,7 @@ describe('getBorrowBlockReason', () => {
     reason: null,
     pickupPending: false,
     needsReview: false,
-    expiresAt: null,
+    expiresAt: null
   };
 
   it('allows an item with copies left', () => {

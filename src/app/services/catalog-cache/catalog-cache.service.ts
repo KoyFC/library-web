@@ -3,7 +3,7 @@ import { SessionService } from '#app/services/session/session.service';
 import {
   CatalogQuery,
   haveSameQuery,
-  LoadedCatalog,
+  LoadedCatalog
 } from '#app/pages/catalog/catalog/catalog-preview';
 
 const MAX_SAVED_CATALOGS = 10;
@@ -17,7 +17,7 @@ export class CatalogCacheService {
   // Newest first. Starts empty again when the user changes
   private readonly savedCatalogs = linkedSignal<string | undefined, LoadedCatalog[]>({
     source: this.userId,
-    computation: () => [],
+    computation: () => []
   });
   readonly catalogs = this.savedCatalogs.asReadonly();
 

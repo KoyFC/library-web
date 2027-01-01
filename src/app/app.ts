@@ -6,6 +6,6 @@ import { Toasts } from './components/shared/toasts/toasts';
   imports: [RouterOutlet, Toasts],
   selector: 'app-root',
   styleUrl: './app.css',
-  templateUrl: './app.html',
+  templateUrl: './app.html'
 })
 export class App {}

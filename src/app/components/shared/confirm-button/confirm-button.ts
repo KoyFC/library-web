@@ -4,7 +4,7 @@ import { Component, input, output, signal } from '@angular/core';
 @Component({
   selector: 'app-confirm-button',
   styleUrl: './confirm-button.css',
-  templateUrl: './confirm-button.html',
+  templateUrl: './confirm-button.html'
 })
 export class ConfirmButton {
   readonly label = input.required<string>();

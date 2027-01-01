@@ -3,7 +3,7 @@ import {
   ApplicationConfig,
   inject,
   provideAppInitializer,
-  provideBrowserGlobalErrorListeners,
+  provideBrowserGlobalErrorListeners
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { authInterceptor } from '#app/interceptors/auth.interceptor';
@@ -27,7 +27,7 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       // New pages start at the top, and going back returns to where you were
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })
     ),
     // The first one sees errors last, after authInterceptor has tried to renew the session
     provideHttpClient(withInterceptors([errorsInterceptor, authInterceptor])),
@@ -38,6 +38,6 @@ export const appConfig: ApplicationConfig = {
     // Returns nothing, so the page does not wait for the API
     provideAppInitializer(() => {
       inject(LoadCurrentUserUseCase).execute();
-    }),
-  ],
+    })
+  ]
 };

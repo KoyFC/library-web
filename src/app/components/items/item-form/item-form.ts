@@ -21,13 +21,13 @@ const EMPTY_ITEM: ItemFormValues = {
   title: '',
   creator: '',
   description: '',
-  totalCopies: '1',
+  totalCopies: '1'
 };
 
 @Component({
   imports: [FormField, SelectInput, TextInput, TextareaInput],
   selector: 'app-item-form',
-  templateUrl: './item-form.html',
+  templateUrl: './item-form.html'
 })
 export class ItemForm {
   // Missing when creating
@@ -39,7 +39,7 @@ export class ItemForm {
 
   protected readonly typeOptions = Object.entries(TYPE_LABELS).map(([value, label]) => ({
     value,
-    label,
+    label
   }));
 
   // Copies on loan or reserved
@@ -54,7 +54,7 @@ export class ItemForm {
       // A newer version of the same item only brings the number of copies
       item && previous?.source?.id === item.id
         ? { ...previous.value, totalCopies: String(item.totalCopies) }
-        : toFormValues(item),
+        : toFormValues(item)
   });
 
   protected readonly itemForm = form(this.formValues, (schema) => {
@@ -69,7 +69,7 @@ export class ItemForm {
     validate(schema.totalCopies, ({ value }) =>
       Number(value()) < this.copiesOut()
         ? { kind: 'copiesOut', message: `There are ${this.copiesOut()} copies out` }
-        : undefined,
+        : undefined
     );
   });
 
@@ -87,7 +87,7 @@ function toFormValues(item: Item | undefined): ItemFormValues {
     title: item.title,
     creator: item.creator,
     description: item.description ?? '',
-    totalCopies: String(item.totalCopies),
+    totalCopies: String(item.totalCopies)
   };
 }
 
@@ -97,6 +97,6 @@ function toNewItem(values: ItemFormValues): NewItem {
     title: values.title.trim(),
     creator: values.creator.trim(),
     description: values.description.trim() || null,
-    totalCopies: Number(values.totalCopies),
+    totalCopies: Number(values.totalCopies)
   };
 }

@@ -4,7 +4,7 @@ import { FormValueControl, ValidationError } from '@angular/forms/signals';
 @Component({
   selector: 'app-text-input',
   styleUrl: './text-input.css',
-  templateUrl: './text-input.html',
+  templateUrl: './text-input.html'
 })
 export class TextInput implements FormValueControl<string> {
   // Filled in by [formField]

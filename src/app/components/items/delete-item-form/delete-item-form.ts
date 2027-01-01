@@ -8,7 +8,7 @@ import { Item } from '#contexts/items/domain/entities/item.entity';
   imports: [FormField, TextInput],
   selector: 'app-delete-item-form',
   styleUrl: './delete-item-form.css',
-  templateUrl: './delete-item-form.html',
+  templateUrl: './delete-item-form.html'
 })
 export class DeleteItemForm {
   readonly item = input.required<Item>();
@@ -21,11 +21,11 @@ export class DeleteItemForm {
 
   // Copies on loan or reserved
   protected readonly copiesOut = computed(
-    () => this.item().totalCopies - this.item().availableCopies,
+    () => this.item().totalCopies - this.item().availableCopies
   );
 
   protected readonly matches = computed(
-    () => normalize(this.formValues().title) === normalize(this.item().title),
+    () => normalize(this.formValues().title) === normalize(this.item().title)
   );
 
   protected handleSubmit(event: Event): void {

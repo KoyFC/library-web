@@ -15,14 +15,14 @@ const MESSAGES: Partial<Record<LoanAction, string>> = {
   confirm_pickup: 'Thanks for confirming',
   dispute_pickup: 'An admin will check it',
   report_return: 'Return reported, waiting for an admin',
-  withdraw_report: 'Report withdrawn',
+  withdraw_report: 'Report withdrawn'
 };
 
 @Component({
   imports: [LoanRow, RouterLink, Skeleton],
   selector: 'app-my-loans',
   styleUrl: './my-loans.css',
-  templateUrl: './my-loans.html',
+  templateUrl: './my-loans.html'
 })
 export class MyLoans {
   protected readonly router = inject(Router);
@@ -36,12 +36,12 @@ export class MyLoans {
   protected readonly busyIds = signal<ReadonlySet<string>>(new Set());
 
   protected readonly loansRequest = resource({
-    loader: ({ abortSignal }) => this.findMyLoansUseCase.execute(abortSignal),
+    loader: ({ abortSignal }) => this.findMyLoansUseCase.execute(abortSignal)
   });
 
   // Missing until there is an answer
   protected readonly groups = computed(() =>
-    this.loansRequest.hasValue() ? groupLoans(this.loansRequest.value()) : undefined,
+    this.loansRequest.hasValue() ? groupLoans(this.loansRequest.value()) : undefined
   );
 
   protected async run(id: string, action: LoanAction): Promise<void> {
@@ -52,7 +52,7 @@ export class MyLoans {
     try {
       const changed = await this.runLoanActionUseCase.execute({ id, action });
       this.loansRequest.value.update((loans) =>
-        loans?.map((loan) => (loan.id === id ? changed : loan)),
+        loans?.map((loan) => (loan.id === id ? changed : loan))
       );
       // The number of copies may have changed
       this.catalogCache.clear();

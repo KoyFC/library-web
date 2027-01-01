@@ -9,5 +9,5 @@ export const adminRoutes: Routes = [
   { path: 'admin/items', canActivate: [adminGuard], component: ManageItems },
   { path: 'admin/items/new', canActivate: [adminGuard], component: CreateItem },
   { path: 'admin/items/:id/edit', canActivate: [adminGuard], component: EditItem },
-  { path: 'admin/loans', canActivate: [adminGuard], component: ManageLoans },
+  { path: 'admin/loans', canActivate: [adminGuard], component: ManageLoans }
 ];

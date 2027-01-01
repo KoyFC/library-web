@@ -10,7 +10,7 @@ export function adminButtons({ status }: Loan): AdminButton[] {
     case 'reserved':
       return [
         { label: 'Hand over', action: 'hand_over' },
-        { label: 'Reject', action: 'reject', needsReason: true },
+        { label: 'Reject', action: 'reject', needsReason: true }
       ];
     case 'on_loan':
       return [{ label: 'Mark returned', action: 'confirm_return' }, LOST];
@@ -18,19 +18,19 @@ export function adminButtons({ status }: Loan): AdminButton[] {
       return [
         { label: 'Keep loan', action: 'keep_loan', needsReason: true },
         { label: 'Void loan', action: 'void_loan' },
-        LOST,
+        LOST
       ];
     case 'return_reported':
       return [
         { label: 'Confirm return', action: 'confirm_return' },
         { label: 'Not received', action: 'not_received', needsReason: true },
-        LOST,
+        LOST
       ];
     case 'return_disputed':
       return [
         { label: 'Confirm return', action: 'confirm_return' },
         { label: 'Not returned', action: 'not_returned', needsReason: true },
-        LOST,
+        LOST
       ];
     case 'lost':
       return [{ label: 'Found', action: 'mark_found' }];

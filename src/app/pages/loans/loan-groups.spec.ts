@@ -16,7 +16,7 @@ describe('groupLoans', () => {
     reason: null,
     pickupPending: false,
     needsReview: false,
-    expiresAt: null,
+    expiresAt: null
   };
 
   it('puts each loan in one group only', () => {
@@ -30,7 +30,7 @@ describe('groupLoans', () => {
       waiting: [reported],
       overdue: [late],
       active: [loan],
-      past: [returned],
+      past: [returned]
     });
   });
 });

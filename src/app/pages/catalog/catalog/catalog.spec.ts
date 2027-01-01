@@ -27,7 +27,7 @@ describe('Catalog requests', () => {
     total_copies: 1,
     available_copies: 1,
     created_at: '2026-01-01T00:00:00.000Z',
-    hidden_at: null,
+    hidden_at: null
   };
   let harness: RouterTestingHarness;
   let http: HttpTestingController;
@@ -54,8 +54,8 @@ describe('Catalog requests', () => {
         provideHttpClientTesting(),
         { provide: SessionLock, useClass: FakeSessionLock },
         { provide: AuthRepository, useClass: AuthHttpRepository },
-        { provide: ItemRepository, useClass: ItemHttpRepository },
-      ],
+        { provide: ItemRepository, useClass: ItemHttpRepository }
+      ]
     });
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(SessionService).save({
@@ -66,8 +66,8 @@ describe('Catalog requests', () => {
         email: 'ana@example.com',
         name: 'Ana',
         role: 'member',
-        createdAt: new Date(),
-      },
+        createdAt: new Date()
+      }
     });
   });
 

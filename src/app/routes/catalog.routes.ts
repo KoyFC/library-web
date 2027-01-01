@@ -5,5 +5,5 @@ import { ItemDetail } from '#app/pages/catalog/item-detail/item-detail';
 
 export const catalogRoutes: Routes = [
   { path: 'catalog', canActivate: [authGuard], component: Catalog },
-  { path: 'catalog/:slug', canActivate: [authGuard], component: ItemDetail },
+  { path: 'catalog/:slug', canActivate: [authGuard], component: ItemDetail }
 ];

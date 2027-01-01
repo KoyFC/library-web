@@ -12,7 +12,7 @@ import { ApiError } from '#contexts/shared/domain/errors/api.error';
 @Component({
   imports: [ItemForm, RouterLink],
   selector: 'app-create-item',
-  templateUrl: './create-item.html',
+  templateUrl: './create-item.html'
 })
 export class CreateItem {
   private readonly router = inject(Router);

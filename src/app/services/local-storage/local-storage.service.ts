@@ -1,7 +1,7 @@
 import { Service } from '@angular/core';
 
 export enum LocalStorageKeys {
-  SESSION = 'library.session',
+  SESSION = 'library.session'
 }
 
 @Service()

@@ -10,7 +10,7 @@ import { Loan, LoanAction } from '#contexts/loans/domain/entities/loan.entity';
   imports: [ConfirmButton, DatePipe, RouterLink],
   selector: 'app-loan-row',
   styleUrl: './loan-row.css',
-  templateUrl: './loan-row.html',
+  templateUrl: './loan-row.html'
 })
 export class LoanRow {
   readonly loan = input.required<Loan>();

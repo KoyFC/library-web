@@ -5,7 +5,7 @@ import {
   inject,
   linkedSignal,
   resource,
-  untracked,
+  untracked
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { debounce, form, FormField } from '@angular/forms/signals';
@@ -26,14 +26,14 @@ import {
   readFiltersFromUrl,
   readPageFromUrl,
   toItemQuery,
-  toUrlParams,
+  toUrlParams
 } from './catalog-filters';
 import {
   CatalogQuery,
   haveSameQuery,
   LoadedCatalog,
   placeholders,
-  previewCatalog,
+  previewCatalog
 } from './catalog-preview';
 
 @Component({
@@ -41,7 +41,7 @@ import {
   selector: 'app-catalog',
   styleUrl: './catalog.css',
   templateUrl: './catalog.html',
-  host: { '(document:visibilitychange)': 'reloadWhenVisible()' },
+  host: { '(document:visibilitychange)': 'reloadWhenVisible()' }
 })
 export class Catalog {
   protected readonly router = inject(Router);
@@ -53,13 +53,13 @@ export class Catalog {
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
   // Same filters keep the same object, so nothing is loaded twice
   private readonly urlFilters = computed(() => readFiltersFromUrl(this.queryParams()), {
-    equal: haveSameFilters,
+    equal: haveSameFilters
   });
 
   private readonly urlPage = computed(() => readPageFromUrl(this.queryParams()));
   private readonly urlQuery = computed<CatalogQuery>(() => ({
     filters: this.urlFilters(),
-    page: this.urlPage(),
+    page: this.urlPage()
   }));
 
   // The form can change it, and it starts again from the URL when the URL changes
@@ -75,12 +75,12 @@ export class Catalog {
     loader: async ({ params: query, abortSignal }): Promise<LoadedCatalog> => {
       const itemPage = await this.findCatalogItemsUseCase.execute({
         query: toItemQuery(query.filters, query.page),
-        abortSignal,
+        abortSignal
       });
       const catalog = { query, ...itemPage };
       this.cache.save(catalog);
       return catalog;
-    },
+    }
   });
   protected readonly loading = this.catalogRequest.isLoading;
 
@@ -92,7 +92,7 @@ export class Catalog {
     source: () => ({
       query: this.urlQuery(),
       loaded: this.catalogRequest.hasValue() ? this.catalogRequest.value() : undefined,
-      failed: this.catalogRequest.status() === 'error',
+      failed: this.catalogRequest.status() === 'error'
     }),
     computation: ({ query, loaded, failed }, previous) => {
       if (loaded) return loaded;
@@ -101,24 +101,24 @@ export class Catalog {
       // An old page under a new query would look like its result
       if (failed && !(lastCatalog && haveSameQuery(lastCatalog.query, query))) return undefined;
       return lastCatalog;
-    },
+    }
   });
 
   // What the controls say right now, without waiting for the search delay
   private readonly typedFilters = computed<CatalogFiltersForm>(() => ({
     ...this.filtersModel(),
-    search: this.filtersForm.search().controlValue(),
+    search: this.filtersForm.search().controlValue()
   }));
 
   // New filters are not in the URL yet
   protected readonly typing = computed(
-    () => !haveSameFilters(this.typedFilters(), this.urlFilters()),
+    () => !haveSameFilters(this.typedFilters(), this.urlFilters())
   );
 
   // What is going to be on screen. New filters start on the first page
   protected readonly targetQuery = computed<CatalogQuery>(() => ({
     filters: this.typedFilters(),
-    page: this.typing() ? 1 : this.urlPage(),
+    page: this.typing() ? 1 : this.urlPage()
   }));
 
   // Missing until there is a first answer
@@ -132,23 +132,23 @@ export class Catalog {
   protected readonly typeOptions: readonly SelectOption[] = [
     { value: '', label: 'All types' },
     { value: 'book', label: 'Books' },
-    { value: 'game', label: 'Videogames' },
+    { value: 'game', label: 'Videogames' }
   ];
   protected readonly sortOptions: readonly SelectOption[] = [
     { value: '', label: 'Title' },
     { value: 'creator', label: 'Author' },
     { value: 'available', label: 'Available copies' },
-    { value: 'added', label: 'Date added' },
+    { value: 'added', label: 'Date added' }
   ];
   protected readonly orderOptions: readonly SelectOption[] = [
     { value: '', label: 'Ascending' },
-    { value: 'desc', label: 'Descending' },
+    { value: 'desc', label: 'Descending' }
   ];
   protected readonly pageSizeOptions: readonly SelectOption[] = [
     { value: '6', label: '6' },
     { value: '', label: '12' },
     { value: '24', label: '24' },
-    { value: '48', label: '48' },
+    { value: '48', label: '48' }
   ];
   protected readonly skeletonCards = computed(() => placeholders(getPageSize(this.typedFilters())));
 
@@ -199,7 +199,7 @@ export class Catalog {
       queryParams: toUrlParams(filters, page),
       replaceUrl,
       // Changing a filter must not jump to the top of the page
-      scroll: replaceUrl ? 'manual' : 'after-transition',
+      scroll: replaceUrl ? 'manual' : 'after-transition'
     });
   }
 }

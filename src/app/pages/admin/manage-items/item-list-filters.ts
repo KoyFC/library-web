@@ -6,7 +6,7 @@ export const ITEMS_PER_PAGE = 24;
 export const SHOW_OPTIONS = [
   { value: 'all', label: 'Everything' },
   { value: 'visible', label: 'Visible' },
-  { value: 'hidden', label: 'Hidden' },
+  { value: 'hidden', label: 'Hidden' }
 ];
 
 export type ItemListFilters = { search: string; show: string };
@@ -16,7 +16,7 @@ export function readListFilters(queryParams: ParamMap): ItemListFilters {
   const show = queryParams.get('show') ?? '';
   return {
     search: queryParams.get('search') ?? '',
-    show: SHOW_OPTIONS.some((option) => option.value === show) ? show : 'all',
+    show: SHOW_OPTIONS.some((option) => option.value === show) ? show : 'all'
   };
 }
 
@@ -25,7 +25,7 @@ export function toListParams({ search, show }: ItemListFilters, page: number): P
   return {
     search: search.trim() || null,
     show: show === 'all' ? null : show,
-    page: page > 1 ? page : null,
+    page: page > 1 ? page : null
   };
 }
 
@@ -35,6 +35,6 @@ export function toListQuery({ search, show }: ItemListFilters, page: number): It
     // Without it, the API sends visible and hidden items
     hidden: show === 'all' ? undefined : show === 'hidden',
     limit: ITEMS_PER_PAGE,
-    offset: (page - 1) * ITEMS_PER_PAGE,
+    offset: (page - 1) * ITEMS_PER_PAGE
   };
 }

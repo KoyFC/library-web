@@ -7,7 +7,7 @@ import { TextInput } from '#app/components/forms/text-input/text-input';
   imports: [FormField, TextInput],
   selector: 'app-reason-form',
   styleUrl: './reason-form.css',
-  templateUrl: './reason-form.html',
+  templateUrl: './reason-form.html'
 })
 export class ReasonForm {
   readonly submitLabel = input.required<string>();

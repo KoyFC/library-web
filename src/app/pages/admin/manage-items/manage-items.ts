@@ -24,7 +24,7 @@ import {
   readListFilters,
   SHOW_OPTIONS,
   toListParams,
-  toListQuery,
+  toListQuery
 } from './item-list-filters';
 import { DeleteItemForm } from '#app/components/items/delete-item-form/delete-item-form';
 
@@ -32,7 +32,7 @@ import { DeleteItemForm } from '#app/components/items/delete-item-form/delete-it
   imports: [ConfirmButton, DeleteItemForm, FormField, RouterLink, SelectInput, Skeleton, TextInput],
   selector: 'app-manage-items',
   styleUrl: './manage-items.css',
-  templateUrl: './manage-items.html',
+  templateUrl: './manage-items.html'
 })
 export class ManageItems {
   private readonly router = inject(Router);
@@ -67,22 +67,22 @@ export class ManageItems {
   protected readonly itemsRequest = resource({
     params: () => toListQuery(this.urlFilters(), this.page()),
     loader: ({ params: query, abortSignal }) =>
-      this.findAllItemsUseCase.execute({ query, abortSignal }),
+      this.findAllItemsUseCase.execute({ query, abortSignal })
   });
 
   protected readonly itemPage = computed(() =>
-    this.itemsRequest.hasValue() ? this.itemsRequest.value() : undefined,
+    this.itemsRequest.hasValue() ? this.itemsRequest.value() : undefined
   );
 
   protected readonly totalPages = computed(() =>
-    Math.ceil((this.itemPage()?.total ?? 0) / ITEMS_PER_PAGE),
+    Math.ceil((this.itemPage()?.total ?? 0) / ITEMS_PER_PAGE)
   );
 
   protected search(event: Event): void {
     event.preventDefault();
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: toListParams(this.filtersModel(), 1),
+      queryParams: toListParams(this.filtersModel(), 1)
     });
   }
 
@@ -90,7 +90,7 @@ export class ManageItems {
     // The filters on screen, not the ones typed and not searched yet
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: toListParams(this.urlFilters(), page),
+      queryParams: toListParams(this.urlFilters(), page)
     });
   }
 
@@ -108,7 +108,7 @@ export class ManageItems {
     await this.runChange(
       item.id,
       () => this.deleteItemUseCase.execute({ id: item.id, force }),
-      'Item deleted',
+      'Item deleted'
     );
     // Also after an error: the admin has to open it again and read the new warning
     this.deletingId.set(undefined);
@@ -117,7 +117,7 @@ export class ManageItems {
   private async runChange(
     id: string,
     change: () => Promise<unknown>,
-    message: string,
+    message: string
   ): Promise<void> {
     // Set before any await, so a second call finds it already there
     if (this.busyIds().has(id)) return;

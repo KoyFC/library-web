@@ -10,7 +10,7 @@ import { toApiError } from '#contexts/shared/infrastructure/to-api-error';
 const SILENT_URLS = [
   `${environment.apiUrl}/auth/login`,
   `${environment.apiUrl}/auth/register`,
-  `${environment.apiUrl}/auth/refresh`,
+  `${environment.apiUrl}/auth/refresh`
 ];
 
 export const errorsInterceptor: HttpInterceptorFn = (request, next) => {
@@ -27,6 +27,6 @@ export const errorsInterceptor: HttpInterceptorFn = (request, next) => {
       const sessionEnded = status === 401 && !sessionService.isAuthenticated();
       if (!sessionEnded) toastService.showError(message);
       throw error;
-    }),
+    })
   );
 };

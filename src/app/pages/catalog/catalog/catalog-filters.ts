@@ -22,7 +22,7 @@ export const EMPTY_FILTERS: CatalogFiltersForm = {
   onlyAvailable: false,
   sort: '',
   order: '',
-  pageSize: '',
+  pageSize: ''
 };
 
 // Title is the default order, so it is not written in the URL
@@ -42,7 +42,7 @@ export function readFiltersFromUrl(queryParams: ParamMap): CatalogFiltersForm {
     onlyAvailable: queryParams.get('available') === 'true',
     sort: isUrlSort(sort) ? sort : '',
     order: queryParams.get('order') === 'desc' ? 'desc' : '',
-    pageSize: URL_PAGE_SIZES.includes(size) ? size : '',
+    pageSize: URL_PAGE_SIZES.includes(size) ? size : ''
   };
 }
 
@@ -61,7 +61,7 @@ export function toUrlParams(filters: CatalogFiltersForm, page: number): Params {
     sort: filters.sort || null,
     order: filters.order || null,
     size: filters.pageSize || null,
-    page: page > 1 ? page : null,
+    page: page > 1 ? page : null
   };
 }
 
@@ -75,7 +75,7 @@ export function toItemQuery(filters: CatalogFiltersForm, page: number): ItemQuer
     sort: isUrlSort(filters.sort) ? filters.sort : undefined,
     order: filters.order === 'desc' ? 'desc' : undefined,
     limit: getPageSize(filters),
-    offset: (page - 1) * getPageSize(filters),
+    offset: (page - 1) * getPageSize(filters)
   };
 }
 
@@ -92,7 +92,7 @@ export function hasActiveFilters(filters: CatalogFiltersForm): boolean {
 export function matchesFilters(item: Item, filters: CatalogFiltersForm): boolean {
   const search = filters.search.trim().toLowerCase();
   const matchesSearch = [item.title, item.creator].some((text) =>
-    text.toLowerCase().includes(search),
+    text.toLowerCase().includes(search)
   );
 
   if (!matchesSearch) return false;

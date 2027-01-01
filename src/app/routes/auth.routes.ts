@@ -5,5 +5,5 @@ import { Register } from '#app/pages/auth/register/register';
 
 export const authRoutes: Routes = [
   { path: 'login', canActivate: [guestGuard], component: Login },
-  { path: 'register', canActivate: [guestGuard], component: Register },
+  { path: 'register', canActivate: [guestGuard], component: Register }
 ];

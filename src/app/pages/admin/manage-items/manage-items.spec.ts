@@ -38,9 +38,9 @@ describe('Deleting an item permanently', () => {
           total_copies: 3,
           available_copies: availableCopies,
           created_at: '2026-01-01T00:00:00.000Z',
-          hidden_at: '2026-01-02T00:00:00.000Z',
-        },
-      ],
+          hidden_at: '2026-01-02T00:00:00.000Z'
+        }
+      ]
     });
     await settle();
     const buttons = [...harness.routeNativeElement!.querySelectorAll('button')];
@@ -63,8 +63,8 @@ describe('Deleting an item permanently', () => {
         provideRouter([{ path: 'admin/items', component: ManageItems }]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ItemRepository, useClass: ItemHttpRepository },
-      ],
+        { provide: ItemRepository, useClass: ItemHttpRepository }
+      ]
     });
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(SessionService).save({
@@ -75,8 +75,8 @@ describe('Deleting an item permanently', () => {
         email: 'ada@example.com',
         name: 'Ada',
         role: 'admin',
-        createdAt: new Date(),
-      },
+        createdAt: new Date()
+      }
     });
   });
 

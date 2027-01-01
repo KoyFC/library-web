@@ -20,7 +20,7 @@ export class ToastService {
   showError(message: string): void {
     // Several requests can fail for the same reason
     const isOnScreen = this.toastList().some(
-      (toast) => toast.type === 'error' && toast.message === message,
+      (toast) => toast.type === 'error' && toast.message === message
     );
     if (!isOnScreen) this.showToast('error', message);
   }

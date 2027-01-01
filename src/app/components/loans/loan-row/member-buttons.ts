@@ -13,7 +13,7 @@ export function memberButtons({ status, pickupPending }: Loan): MemberButton[] {
       return [
         { label: 'I got it', action: 'confirm_pickup' },
         { label: "I didn't get it", action: 'dispute_pickup' },
-        returned,
+        returned
       ];
     }
     case 'return_reported':

@@ -14,9 +14,9 @@ export const routes: Routes = [
       { path: '', component: Home, pathMatch: 'full' },
       ...catalogRoutes,
       ...loanRoutes,
-      ...adminRoutes,
-    ],
+      ...adminRoutes
+    ]
   },
   { path: 'auth', children: authRoutes },
-  { path: '**', redirectTo: '' },
+  { path: '**', redirectTo: '' }
 ];

@@ -8,7 +8,7 @@ import { LoadCurrentUserUseCase } from '#contexts/users/application/usecases/loa
 @Component({
   imports: [RouterOutlet, RouterLink, Skeleton],
   selector: 'app-dashboard-layout',
-  templateUrl: './dashboard-layout.html',
+  templateUrl: './dashboard-layout.html'
 })
 export class DashboardLayout {
   private readonly router = inject(Router);

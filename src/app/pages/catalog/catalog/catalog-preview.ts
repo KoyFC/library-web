@@ -5,7 +5,7 @@ import {
   getPageSize,
   haveSameFilters,
   isNarrowerThan,
-  matchesFilters,
+  matchesFilters
 } from './catalog-filters';
 
 // What the API is asked for
@@ -36,7 +36,7 @@ export type CatalogPreview = {
 export function previewCatalog(
   target: CatalogQuery,
   shown: LoadedCatalog,
-  saved: LoadedCatalog[],
+  saved: LoadedCatalog[]
 ): CatalogPreview {
   const pending = !haveSameQuery(shown.query, target);
   const known = pending ? findKnownPage(target, [...saved, shown]) : undefined;
@@ -86,7 +86,7 @@ export function previewCatalog(
     totalPages: Math.ceil(total / pageSize),
     mayHaveMore,
     dimmed: waiting && !growing && (sameResults || !sameOrder),
-    missingCards,
+    missingCards
   };
 }
 
@@ -110,7 +110,7 @@ function findKnownPage(target: CatalogQuery, answers: LoadedCatalog[]): ItemPage
       query.page === 1 &&
       total <= items.length &&
       hasSameOrder(query.filters, target.filters) &&
-      isNarrowerThan(target.filters, query.filters),
+      isNarrowerThan(target.filters, query.filters)
   );
   if (!wider) return undefined;
 

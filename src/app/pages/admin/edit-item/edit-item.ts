@@ -15,7 +15,7 @@ import { ApiError } from '#contexts/shared/domain/errors/api.error';
 @Component({
   imports: [ItemForm, RouterLink, Skeleton],
   selector: 'app-edit-item',
-  templateUrl: './edit-item.html',
+  templateUrl: './edit-item.html'
 })
 export class EditItem {
   // Filled from the :id of the URL
@@ -31,17 +31,17 @@ export class EditItem {
   // Always asked to the API. Not reloaded on tab changes, the total would move while typing
   protected readonly itemRequest = resource({
     params: () => this.id(),
-    loader: ({ params: id, abortSignal }) => this.findItemUseCase.execute({ id, abortSignal }),
+    loader: ({ params: id, abortSignal }) => this.findItemUseCase.execute({ id, abortSignal })
   });
 
   // The last item received, so a reload that fails does not remove the form
   protected readonly loadedItem = linkedSignal<{ id: string; item?: Item }, Item | undefined>({
     source: () => ({
       id: this.id(),
-      item: this.itemRequest.hasValue() ? this.itemRequest.value() : undefined,
+      item: this.itemRequest.hasValue() ? this.itemRequest.value() : undefined
     }),
     computation: ({ id, item }, previous) =>
-      item ?? (previous?.source.id === id ? previous.value : undefined),
+      item ?? (previous?.source.id === id ? previous.value : undefined)
   });
 
   // A malformed id gets 400, a missing item 404
@@ -59,7 +59,7 @@ export class EditItem {
       const item = await this.updateItemUseCase.execute({
         id: loadedItem.id,
         newItem,
-        expectedTotalCopies: loadedItem.totalCopies,
+        expectedTotalCopies: loadedItem.totalCopies
       });
       this.catalogCache.clear();
       this.toastService.showSuccess('Changes saved');

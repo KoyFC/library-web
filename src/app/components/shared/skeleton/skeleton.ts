@@ -8,8 +8,8 @@ import { Component, input } from '@angular/core';
   host: {
     'aria-hidden': 'true',
     '[style.width]': 'width()',
-    '[style.height]': 'height()',
-  },
+    '[style.height]': 'height()'
+  }
 })
 export class Skeleton {
   // Any CSS length: '100%', '5em', '12px'...

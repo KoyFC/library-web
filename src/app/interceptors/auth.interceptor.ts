@@ -24,9 +24,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
           if (!token) throw error;
           // This second try is not caught, so it never loops
           return next(withToken(request, token));
-        }),
+        })
       );
-    }),
+    })
   );
 };
 

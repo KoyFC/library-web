@@ -28,7 +28,7 @@ describe('Editing an item', () => {
     total_copies: 3,
     available_copies: 3,
     created_at: '2026-01-01T00:00:00.000Z',
-    hidden_at: null,
+    hidden_at: null
   };
   let harness: RouterTestingHarness;
   let http: HttpTestingController;
@@ -54,14 +54,14 @@ describe('Editing an item', () => {
         provideRouter(
           [
             { path: 'admin/items/:id/edit', component: EditItem },
-            { path: '**', component: OtherPage },
+            { path: '**', component: OtherPage }
           ],
-          withComponentInputBinding(),
+          withComponentInputBinding()
         ),
         provideHttpClient(withInterceptors([errorsInterceptor])),
         provideHttpClientTesting(),
-        { provide: ItemRepository, useClass: ItemHttpRepository },
-      ],
+        { provide: ItemRepository, useClass: ItemHttpRepository }
+      ]
     });
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(SessionService).save({
@@ -72,8 +72,8 @@ describe('Editing an item', () => {
         email: 'ada@example.com',
         name: 'Ada',
         role: 'admin',
-        createdAt: new Date(),
-      },
+        createdAt: new Date()
+      }
     });
     harness = await RouterTestingHarness.create(`/admin/items/${id}/edit`);
     await settle();
@@ -104,7 +104,7 @@ describe('Editing an item', () => {
     expect(second.request.body).toMatchObject({
       title: 'Dune Messiah',
       total_copies: 2,
-      expected_total_copies: 2,
+      expected_total_copies: 2
     });
     second.flush({ ...dune, title: 'Dune Messiah', total_copies: 2, available_copies: 2 });
     await settle();

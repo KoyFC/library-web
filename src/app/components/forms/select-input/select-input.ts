@@ -8,7 +8,7 @@ export type SelectOption = {
 
 @Component({
   selector: 'app-select-input',
-  templateUrl: './select-input.html',
+  templateUrl: './select-input.html'
 })
 export class SelectInput implements FormValueControl<string> {
   // Filled in by [formField]

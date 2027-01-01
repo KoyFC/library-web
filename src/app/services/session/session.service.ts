@@ -3,7 +3,7 @@ import { Session } from '#contexts/auth/domain/entities/session.entity';
 import { SessionMapper } from '#contexts/auth/domain/mappers/session.mapper';
 import {
   LocalStorageKeys,
-  LocalStorageService,
+  LocalStorageService
 } from '#app/services/local-storage/local-storage.service';
 
 @Service()

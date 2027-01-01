@@ -6,7 +6,7 @@ import {
   maxLength,
   minLength,
   required,
-  submit,
+  submit
 } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TextInput } from '#app/components/forms/text-input/text-input';
@@ -19,7 +19,7 @@ import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
 @Component({
   imports: [FormField, RouterLink, TextInput],
   selector: 'app-register',
-  templateUrl: './register.html',
+  templateUrl: './register.html'
 })
 export class Register {
   private readonly router = inject(Router);

@@ -11,7 +11,7 @@ import { ApiError } from '#contexts/shared/domain/errors/api.error';
 @Component({
   imports: [FormField, RouterLink, TextInput],
   selector: 'app-login',
-  templateUrl: './login.html',
+  templateUrl: './login.html'
 })
 export class Login {
   private readonly router = inject(Router);
@@ -22,7 +22,7 @@ export class Login {
   private readonly loginModel = signal<Credentials>({ email: '', password: '' });
 
   protected readonly errorMessage = signal(
-    this.route.snapshot.queryParamMap.has('expired') ? 'Your session has expired' : '',
+    this.route.snapshot.queryParamMap.has('expired') ? 'Your session has expired' : ''
   );
 
   protected readonly loginForm = form(this.loginModel, (schema) => {

@@ -24,7 +24,7 @@ const FRESH_ITEM_MS = 30_000;
   selector: 'app-item-detail',
   styleUrl: './item-detail.css',
   templateUrl: './item-detail.html',
-  host: { '(document:visibilitychange)': 'reloadWhenVisible()' },
+  host: { '(document:visibilitychange)': 'reloadWhenVisible()' }
 })
 export class ItemDetail {
   // Filled from the :slug of the URL
@@ -51,17 +51,17 @@ export class ItemDetail {
       this.canUseSavedItem = false;
       if (saved && Date.now() - new Date(saved.fetchedAt).getTime() < FRESH_ITEM_MS) return saved;
       return this.findItemUseCase.execute({ id, abortSignal });
-    },
+    }
   });
 
   // Always asked, the button depends on it
   protected readonly loansRequest = resource({
-    loader: ({ abortSignal }) => this.findMyLoansUseCase.execute(abortSignal),
+    loader: ({ abortSignal }) => this.findMyLoansUseCase.execute(abortSignal)
   });
 
   // If they can not be loaded, the API still checks the rules
   private readonly myLoans = computed(() =>
-    this.loansRequest.hasValue() ? this.loansRequest.value() : [],
+    this.loansRequest.hasValue() ? this.loansRequest.value() : []
   );
 
   protected readonly reserving = signal(false);
@@ -88,7 +88,7 @@ export class ItemDetail {
 
   // Your reservation or loan of this item, if you have it now
   protected readonly currentLoan = computed(() =>
-    this.myLoans().find((loan) => isOpenLoan(loan) && loan.itemId === this.id()),
+    this.myLoans().find((loan) => isOpenLoan(loan) && loan.itemId === this.id())
   );
 
   // A malformed id gets 400, a missing item 404
@@ -117,7 +117,7 @@ export class ItemDetail {
       this.loansRequest.value.set([loan, ...this.myLoans()]);
       // One copy less, without asking again
       this.itemRequest.value.update(
-        (item) => item && { ...item, availableCopies: item.availableCopies - 1 },
+        (item) => item && { ...item, availableCopies: item.availableCopies - 1 }
       );
       // The saved copies are old now, here and in the catalog
       this.catalogCache.clear();

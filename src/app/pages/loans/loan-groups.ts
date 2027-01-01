@@ -15,11 +15,11 @@ export function groupLoans<T extends Loan>(loans: T[]): LoanGroups<T> {
   return {
     reserved: loans.filter((loan) => loan.status === 'reserved'),
     waiting: loans.filter(
-      (loan) => isOpenLoan(loan) && loan.status !== 'reserved' && loan.status !== 'on_loan',
+      (loan) => isOpenLoan(loan) && loan.status !== 'reserved' && loan.status !== 'on_loan'
     ),
     // The API decides what is overdue, not the clock of the browser
     overdue: onLoan.filter((loan) => loan.overdue),
     active: onLoan.filter((loan) => !loan.overdue),
-    past: loans.filter((loan) => !isOpenLoan(loan)),
+    past: loans.filter((loan) => !isOpenLoan(loan))
   };
 }

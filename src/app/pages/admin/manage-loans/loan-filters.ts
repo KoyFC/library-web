@@ -12,7 +12,7 @@ export const LOAN_VIEWS: { value: LoanView; label: string }[] = [
   { value: 'review', label: 'Needs review' },
   { value: 'on_loan', label: 'On loan' },
   { value: 'overdue', label: 'Overdue' },
-  { value: 'history', label: 'History' },
+  { value: 'history', label: 'History' }
 ];
 
 const MATCHES: Record<LoanView, (loan: LoanWithUser) => boolean> = {
@@ -22,7 +22,7 @@ const MATCHES: Record<LoanView, (loan: LoanWithUser) => boolean> = {
   review: (loan) => loan.needsReview,
   on_loan: (loan) => loan.status === 'on_loan',
   overdue: (loan) => loan.overdue,
-  history: (loan) => !isOpenLoan(loan),
+  history: (loan) => !isOpenLoan(loan)
 };
 
 // In the browser: the page already has every loan, to warn about late members
@@ -34,7 +34,7 @@ export function filterLoans(loans: LoanWithUser[], { view, search }: LoanFilters
     (loan) =>
       matches(loan) &&
       [loan.itemTitle, loan.userName, loan.userEmail].some((value) =>
-        value.toLowerCase().includes(text),
-      ),
+        value.toLowerCase().includes(text)
+      )
   );
 }

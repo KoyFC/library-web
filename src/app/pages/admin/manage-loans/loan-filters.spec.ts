@@ -18,7 +18,7 @@ describe('filterLoans', () => {
     expiresAt: null,
     reason: null,
     pickupPending: false,
-    needsReview: false,
+    needsReview: false
   };
   const late: LoanWithUser = { ...loan, id: '2', itemTitle: 'Emma', overdue: true };
 

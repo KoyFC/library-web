@@ -9,7 +9,7 @@ export const TYPE_LABELS: Record<ItemType, string> = { book: 'Book', game: 'Vide
   imports: [RouterLink],
   selector: 'app-item-card',
   styleUrl: './item-card.css',
-  templateUrl: './item-card.html',
+  templateUrl: './item-card.html'
 })
 export class ItemCard {
   readonly item = input.required<Item>();

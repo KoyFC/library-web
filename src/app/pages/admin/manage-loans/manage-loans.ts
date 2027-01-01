@@ -16,7 +16,7 @@ import { FindAllLoansUseCase } from '#contexts/loans/application/usecases/find-a
 import { LoanAction, LoanWithUser } from '#contexts/loans/domain/entities/loan.entity';
 import {
   LoanActionRequest,
-  RunLoanActionUseCase,
+  RunLoanActionUseCase
 } from '#contexts/loans/application/usecases/run-loan-action.usecase';
 
 const MESSAGES: Partial<Record<LoanAction, string>> = {
@@ -28,7 +28,7 @@ const MESSAGES: Partial<Record<LoanAction, string>> = {
   not_received: 'Sent to review',
   not_returned: 'Loan is open again',
   mark_lost: 'Marked as lost',
-  mark_found: 'Marked as found',
+  mark_found: 'Marked as found'
 };
 
 @Component({
@@ -40,11 +40,11 @@ const MESSAGES: Partial<Record<LoanAction, string>> = {
     ReasonForm,
     SelectInput,
     Skeleton,
-    TextInput,
+    TextInput
   ],
   selector: 'app-manage-loans',
   styleUrl: './manage-loans.css',
-  templateUrl: './manage-loans.html',
+  templateUrl: './manage-loans.html'
 })
 export class ManageLoans {
   private readonly findAllLoansUseCase = inject(FindAllLoansUseCase);
@@ -60,20 +60,20 @@ export class ManageLoans {
   protected readonly buttonsFor = adminButtons;
 
   protected readonly loansRequest = resource({
-    loader: ({ abortSignal }) => this.findAllLoansUseCase.execute(abortSignal),
+    loader: ({ abortSignal }) => this.findAllLoansUseCase.execute(abortSignal)
   });
 
   protected readonly views = LOAN_VIEWS;
   private readonly filters = signal<LoanFilters>({ view: 'all', search: '' });
   protected readonly filterForm = form(this.filters);
   protected readonly filtering = computed(
-    () => this.filters().view !== 'all' || this.filters().search.trim() !== '',
+    () => this.filters().view !== 'all' || this.filters().search.trim() !== ''
   );
 
   protected readonly groups = computed(() =>
     this.loansRequest.hasValue()
       ? groupLoans(filterLoans(this.loansRequest.value(), this.filters()))
-      : undefined,
+      : undefined
   );
 
   protected readonly sections = computed(() => {
@@ -82,7 +82,7 @@ export class ManageLoans {
     const sections = [
       { title: 'Waiting to be handed over', loans: groups.reserved, empty: 'No reservations' },
       { title: 'Returns and disputes', loans: groups.waiting, empty: 'Nothing to answer' },
-      { title: 'On loan', loans: [...groups.overdue, ...groups.active], empty: 'Nothing on loan' },
+      { title: 'On loan', loans: [...groups.overdue, ...groups.active], empty: 'Nothing on loan' }
     ];
     // While filtering, empty sections are only noise
     return this.filtering() ? sections.filter((section) => section.loans.length) : sections;
@@ -97,8 +97,8 @@ export class ManageLoans {
               .value()
               .filter((loan) => loan.overdue)
               .map((loan) => loan.userId)
-          : [],
-      ),
+          : []
+      )
   );
 
   protected press(loan: LoanWithUser, button: AdminButton): void {
@@ -119,7 +119,7 @@ export class ManageLoans {
       const changed = await this.runLoanActionUseCase.execute(request);
       // The answer does not say who the borrower is, so keep what we had
       this.loansRequest.value.update((loans) =>
-        loans?.map((loan) => (loan.id === id ? { ...loan, ...changed } : loan)),
+        loans?.map((loan) => (loan.id === id ? { ...loan, ...changed } : loan))
       );
       this.asking.set(undefined);
       // The number of copies may have changed
