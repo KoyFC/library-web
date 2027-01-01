@@ -4,10 +4,12 @@ import { CreateItem } from '#app/pages/admin/create-item/create-item';
 import { EditItem } from '#app/pages/admin/edit-item/edit-item';
 import { ManageItems } from '#app/pages/admin/manage-items/manage-items';
 import { ManageLoans } from '#app/pages/admin/manage-loans/manage-loans';
+import { ManageUsers } from '#app/pages/admin/manage-users/manage-users';
 
 export const adminRoutes: Routes = [
   { path: 'admin/items', canActivate: [adminGuard], component: ManageItems },
   { path: 'admin/items/new', canActivate: [adminGuard], component: CreateItem },
   { path: 'admin/items/:id/edit', canActivate: [adminGuard], component: EditItem },
-  { path: 'admin/loans', canActivate: [adminGuard], component: ManageLoans }
+  { path: 'admin/loans', canActivate: [adminGuard], component: ManageLoans },
+  { path: 'admin/users', canActivate: [adminGuard], component: ManageUsers }
 ];

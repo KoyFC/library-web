@@ -1,0 +1,49 @@
+<h1>Manage users</h1>
+
+@if (!session.isAdmin()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>Only admins can see this</p>
+} @else {
+  <form class="filters" role="search" (submit)="search($event)">
+    <app-text-input label="Name or email" type="search" [formField]="filtersForm.search" />
+    <app-select-input label="Role" [options]="roleOptions" [formField]="filtersForm.role" />
+    <button type="submit">Search</button>
+  </form>
+
+  @if (userPage(); as userPage) {
+    @if (userPage.users.length) {
+      <p>{{ userPage.total }} {{ userPage.total === 1 ? 'user' : 'users' }}</p>
+      <ul>
+        @for (user of userPage.users; track user.id) {
+          <li>
+            <div>
+              <h2>{{ user.name }} {{ user.id === session.user()?.id ? '(you)' : '' }}</h2>
+              <p>{{ user.email }}</p>
+              <p>{{ roleLabels[user.role] }} · joined {{ user.createdAt | date: 'mediumDate' }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+      <nav class="pages" aria-label="User pages">
+        <button type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">
+          Previous
+        </button>
+        <span>Page {{ page() }} of {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() >= totalPages()" (click)="page.set(page() + 1)">
+          Next
+        </button>
+      </nav>
+    } @else if (userPage.total > 0) {
+      <p>This page does not exist</p>
+      <button type="button" (click)="page.set(1)">Go to the first page</button>
+    } @else {
+      <p>No users found</p>
+    }
+  } @else if (usersRequest.error()) {
+    <p>Could not load the users</p>
+    <button type="button" (click)="usersRequest.reload()">Try again</button>
+  } @else {
+    <p class="visually-hidden" role="status">Loading…</p>
+    <app-skeleton height="4rem" />
+  }
+}
