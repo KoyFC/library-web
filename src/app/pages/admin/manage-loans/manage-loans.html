@@ -3,41 +3,47 @@
 @if (!session.isAdmin()) {
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>Only admins can see this</p>
-} @else if (groups(); as groups) {
+} @else if (loansRequest.error()) {
+  <p>Could not load the loans</p>
+  <button type="button" (click)="loansRequest.reload()">Try again</button>
+} @else {
   <div class="filters">
     <app-select-input label="Show" [options]="views" [formField]="filterForm.view" />
     <app-text-input label="Item or member" type="search" [formField]="filterForm.search" />
   </div>
-  @if (filtering() && !sections().length && !groups.past.length) {
+
+  @let loanGroups = groups();
+  @if (!loanGroups) {
+    <p class="visually-hidden" role="status">Loading…</p>
+  } @else if (filtering() && !sections().length && !loanGroups.past.length) {
     <p>No loans match</p>
   }
+  <!-- The titles are there from the start, only the loans wait -->
   @for (section of sections(); track section.title) {
     <h2>{{ section.title }}</h2>
-    <ul>
-      @for (loan of section.loans; track loan.id) {
-        <li><ng-container *ngTemplateOutlet="card; context: { $implicit: loan }" /></li>
-      } @empty {
-        <li>{{ section.empty }}</li>
-      }
-    </ul>
+    @if (section.loans; as loans) {
+      <ul class="fade-in">
+        @for (loan of loans; track loan.id) {
+          <li><ng-container *ngTemplateOutlet="card; context: { $implicit: loan }" /></li>
+        } @empty {
+          <li>{{ section.empty }}</li>
+        }
+      </ul>
+    } @else {
+      <app-skeleton height="5.75rem" />
+    }
   }
 
-  @if (groups.past.length) {
-    <details [open]="filtering()">
-      <summary>History ({{ groups.past.length }})</summary>
+  @if (loanGroups && loanGroups.past.length) {
+    <details class="fade-in" [open]="filtering()">
+      <summary>History ({{ loanGroups.past.length }})</summary>
       <ul>
-        @for (loan of groups.past; track loan.id) {
+        @for (loan of loanGroups.past; track loan.id) {
           <li><ng-container *ngTemplateOutlet="card; context: { $implicit: loan }" /></li>
         }
       </ul>
     </details>
   }
-} @else if (loansRequest.error()) {
-  <p>Could not load the loans</p>
-  <button type="button" (click)="loansRequest.reload()">Try again</button>
-} @else {
-  <p class="visually-hidden" role="status">Loading…</p>
-  <app-skeleton height="4rem" />
 }
 
 <ng-template #card let-loan>

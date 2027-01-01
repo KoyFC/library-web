@@ -62,3 +62,8 @@ summary {
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
 }
+
+/* The same space as under each list */
+app-skeleton {
+  margin-bottom: 1rem;
+}

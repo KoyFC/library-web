@@ -76,16 +76,22 @@ export class ManageLoans {
       : undefined
   );
 
+  // Without loans while loading, so the titles can be shown already
   protected readonly sections = computed(() => {
     const groups = this.groups();
-    if (!groups) return [];
     const sections = [
-      { title: 'Waiting to be handed over', loans: groups.reserved, empty: 'No reservations' },
-      { title: 'Returns and disputes', loans: groups.waiting, empty: 'Nothing to answer' },
-      { title: 'On loan', loans: [...groups.overdue, ...groups.active], empty: 'Nothing on loan' }
+      { title: 'Waiting to be handed over', loans: groups?.reserved, empty: 'No reservations' },
+      { title: 'Returns and disputes', loans: groups?.waiting, empty: 'Nothing to answer' },
+      {
+        title: 'On loan',
+        loans: groups && [...groups.overdue, ...groups.active],
+        empty: 'Nothing on loan'
+      }
     ];
     // While filtering, empty sections are only noise
-    return this.filtering() ? sections.filter((section) => section.loans.length) : sections;
+    return groups && this.filtering()
+      ? sections.filter((section) => section.loans?.length)
+      : sections;
   });
 
   // They can still take the item, but the admin should know
