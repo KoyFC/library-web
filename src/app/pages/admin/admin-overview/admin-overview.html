@@ -1,1 +1,21 @@
 <h1>Admin</h1>
+
+@if (!session.isAdmin()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>Only admins can see this</p>
+} @else if (overviewRequest.hasValue()) {
+  @let overview = overviewRequest.value();
+  <h2>Loans</h2>
+  <ul>
+    <li>Waiting to be handed over: {{ overview.reservedLoans }}</li>
+    <li>Returns and disputes: {{ overview.waitingLoans }}</li>
+    <li>Overdue: {{ overview.overdueLoans }}</li>
+  </ul>
+  <a routerLink="/admin/loans">Manage loans</a>
+} @else if (overviewRequest.error()) {
+  <p>Could not load the overview</p>
+  <button type="button" (click)="overviewRequest.reload()">Try again</button>
+} @else {
+  <p class="visually-hidden" role="status">Loading…</p>
+  <app-skeleton height="12rem" />
+}
