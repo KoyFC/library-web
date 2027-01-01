@@ -70,12 +70,8 @@ export class ManageItems {
       this.findAllItemsUseCase.execute({ query, abortSignal })
   });
 
-  protected readonly itemPage = computed(() =>
-    this.itemsRequest.hasValue() ? this.itemsRequest.value() : undefined
-  );
-
   protected readonly totalPages = computed(() =>
-    Math.ceil((this.itemPage()?.total ?? 0) / ITEMS_PER_PAGE)
+    this.itemsRequest.hasValue() ? Math.ceil(this.itemsRequest.value().total / ITEMS_PER_PAGE) : 0
   );
 
   protected search(event: Event): void {
