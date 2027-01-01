@@ -10,7 +10,8 @@
     <button type="submit">Search</button>
   </form>
 
-  @if (userPage(); as userPage) {
+  @if (usersRequest.hasValue()) {
+    @let userPage = usersRequest.value();
     @if (userPage.users.length) {
       <p>{{ userPage.total }} {{ userPage.total === 1 ? 'user' : 'users' }}</p>
       <ul>

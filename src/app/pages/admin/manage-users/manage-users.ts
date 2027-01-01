@@ -48,12 +48,8 @@ export class ManageUsers {
       this.findAllUsersUseCase.execute({ query, abortSignal })
   });
 
-  protected readonly userPage = computed(() =>
-    this.usersRequest.hasValue() ? this.usersRequest.value() : undefined
-  );
-
   protected readonly totalPages = computed(() =>
-    Math.ceil((this.userPage()?.total ?? 0) / USERS_PER_PAGE)
+    this.usersRequest.hasValue() ? Math.ceil(this.usersRequest.value().total / USERS_PER_PAGE) : 0
   );
 
   protected search(event: Event): void {
