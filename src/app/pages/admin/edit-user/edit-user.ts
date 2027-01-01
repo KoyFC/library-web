@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, resource } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import {
   email,
   form,
@@ -10,6 +10,7 @@ import {
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { TextInput } from '#app/components/forms/text-input/text-input';
+import { RoleForm } from '#app/components/users/role-form/role-form';
 import { Skeleton } from '#app/components/shared/skeleton/skeleton';
 import { SessionService } from '#app/services/session/session.service';
 import { ToastService } from '#app/services/toast/toast.service';
@@ -21,7 +22,7 @@ import { User } from '#contexts/users/domain/entities/user.entity';
 import { UserChanges } from '#contexts/users/domain/entities/user-changes.entity';
 
 @Component({
-  imports: [FormField, RouterLink, Skeleton, TextInput],
+  imports: [FormField, RoleForm, RouterLink, Skeleton, TextInput],
   selector: 'app-edit-user',
   templateUrl: './edit-user.html'
 })
@@ -51,6 +52,14 @@ export class EditUser {
     email: this.loadedUser()?.email ?? ''
   }));
 
+  // Kept apart from the loaded user, so changing it does not erase what is being typed
+  protected readonly role = linkedSignal(() => this.loadedUser()?.role ?? 'member');
+  protected readonly isOwnAccount = computed(
+    () => this.loadedUser()?.id === this.session.user()?.id
+  );
+  protected readonly roleFormOpen = signal(false);
+  protected readonly changingRole = signal(false);
+
   // Same limits as the API
   protected readonly userForm = form(this.formValues, (schema) => {
     required(schema.name, { message: 'Name is required' });
@@ -73,8 +82,30 @@ export class EditUser {
 
   protected handleSubmit(event: Event): void {
     event.preventDefault();
+    // Never two changes at once
+    if (this.changingRole()) return;
     // While this runs, submit() ignores another one
     submit(this.userForm, async () => this.saveUser());
+  }
+
+  protected async changeRole(): Promise<void> {
+    const user = this.loadedUser();
+    if (!user || this.changingRole() || this.userForm().submitting()) return;
+
+    // Set before any await, so a second call finds it already there
+    this.changingRole.set(true);
+    try {
+      const role = this.role() === 'admin' ? 'member' : 'admin';
+      const updated = await this.updateUserUseCase.execute({ id: user.id, changes: { role } });
+      this.role.set(updated.role);
+      this.roleFormOpen.set(false);
+      this.toastService.showSuccess('Role changed');
+    } catch (error) {
+      // The interceptor already showed the toast
+      if (!(error instanceof ApiError)) throw error;
+    } finally {
+      this.changingRole.set(false);
+    }
   }
 
   // Only what changed, so an old page does not undo what another admin did
@@ -96,7 +127,7 @@ export class EditUser {
     try {
       await this.updateUserUseCase.execute({ id: user.id, changes: this.getChanges(user) });
       // Your own name is also in the menu
-      if (user.id === this.session.user()?.id) await this.loadCurrentUserUseCase.execute();
+      if (this.isOwnAccount()) await this.loadCurrentUserUseCase.execute();
       this.toastService.showSuccess('Changes saved');
       // Awaited, so the button stays blocked until the page changes
       await this.router.navigate(['/admin/users'], { replaceUrl: true });
