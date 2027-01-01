@@ -67,7 +67,7 @@ export class ItemDetail {
   protected readonly reserving = signal(false);
 
   // The catalog card sends its item with the link. A typed URL has none
-  private readonly savedItem = computed(() => {
+  protected readonly savedItem = computed(() => {
     const state = this.location.getState() as { item?: Item } | null;
     return state?.item?.id === this.id() ? state.item : undefined;
   });

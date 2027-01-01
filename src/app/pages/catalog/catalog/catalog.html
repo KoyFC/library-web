@@ -28,20 +28,20 @@
       <p class="visually-hidden" role="status">Loading…</p>
     }
     @if (preview.totalKnown) {
-      <p>{{ preview.total }} {{ preview.total === 1 ? 'item' : 'items' }}</p>
+      <p class="fade-in">{{ preview.total }} {{ preview.total === 1 ? 'item' : 'items' }}</p>
     } @else {
       <div class="count"><app-skeleton width="5rem" height="1.5rem" /></div>
     }
     <ul class="cards" [class.updating]="preview.dimmed" [attr.aria-busy]="preview.pending">
       @for (item of preview.items; track item.id) {
-        <li><app-item-card [item]="item" /></li>
+        <li class="fade-in"><app-item-card [item]="item" /></li>
       }
       @for (card of preview.missingCards; track card) {
         <li aria-hidden="true"><app-skeleton height="14rem" /></li>
       }
     </ul>
     @if (preview.totalKnown) {
-      <nav class="pages" aria-label="Catalog pages">
+      <nav class="pages fade-in" aria-label="Catalog pages">
         <button
           type="button"
           [disabled]="typing() || targetQuery().page === 1"

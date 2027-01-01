@@ -7,7 +7,7 @@
     <a routerLink="/auth/login" [queryParams]="{ returnUrl: router.url }">Log in</a>
   </p>
 } @else if (shownItem(); as item) {
-  <article>
+  <article [class.fade-in]="!savedItem()">
     <p class="type">{{ typeLabels[item.type] }}</p>
     <h1>{{ item.title }}</h1>
     <p class="creator">{{ item.creator }}</p>
@@ -20,7 +20,7 @@
       <p>{{ item.description }}</p>
     }
     @if (itemRequest.hasValue()) {
-      <p class="availability" [class.unavailable]="item.availableCopies === 0">
+      <p class="availability fade-in" [class.unavailable]="item.availableCopies === 0">
         @if (item.availableCopies > 0) {
           {{ item.availableCopies }} of {{ item.totalCopies }} available
         } @else {
