@@ -13,40 +13,48 @@
 
   @if (usersRequest.hasValue()) {
     @let userPage = usersRequest.value();
-    @if (userPage.users.length) {
-      <p>{{ userPage.total }} {{ userPage.total === 1 ? 'user' : 'users' }}</p>
-      <ul>
-        @for (user of userPage.users; track user.id) {
-          <li>
-            <div>
-              <h2>{{ user.name }} {{ user.id === session.user()?.id ? '(you)' : '' }}</h2>
-              <p>{{ user.email }}</p>
-              <p>{{ roleLabels[user.role] }} · joined {{ user.createdAt | date: 'mediumDate' }}</p>
-            </div>
-            <a [routerLink]="['/admin/users', user.id, 'edit']">Edit</a>
-          </li>
-        }
-      </ul>
-      <nav class="pages" aria-label="User pages">
-        <button type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">
-          Previous
-        </button>
-        <span>Page {{ page() }} of {{ totalPages() }}</span>
-        <button type="button" [disabled]="page() >= totalPages()" (click)="page.set(page() + 1)">
-          Next
-        </button>
-      </nav>
-    } @else if (userPage.total > 0) {
-      <p>This page does not exist</p>
-      <button type="button" (click)="page.set(1)">Go to the first page</button>
-    } @else {
-      <p>No users found</p>
-    }
+    <div class="fade-in">
+      @if (userPage.users.length) {
+        <p>{{ userPage.total }} {{ userPage.total === 1 ? 'user' : 'users' }}</p>
+        <ul>
+          @for (user of userPage.users; track user.id) {
+            <li>
+              <div>
+                <h2>{{ user.name }} {{ user.id === session.user()?.id ? '(you)' : '' }}</h2>
+                <p>{{ user.email }}</p>
+                <p>{{ roleLabels[user.role] }} · joined {{ user.createdAt | date: 'mediumDate' }}</p>
+              </div>
+              <a [routerLink]="['/admin/users', user.id, 'edit']">Edit</a>
+            </li>
+          }
+        </ul>
+        <nav class="pages" aria-label="User pages">
+          <button type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">
+            Previous
+          </button>
+          <span>Page {{ page() }} of {{ totalPages() }}</span>
+          <button type="button" [disabled]="page() >= totalPages()" (click)="page.set(page() + 1)">
+            Next
+          </button>
+        </nav>
+      } @else if (userPage.total > 0) {
+        <p>This page does not exist</p>
+        <button type="button" (click)="page.set(1)">Go to the first page</button>
+      } @else {
+        <p>No users found</p>
+      }
+    </div>
   } @else if (usersRequest.error()) {
     <p>Could not load the users</p>
     <button type="button" (click)="usersRequest.reload()">Try again</button>
   } @else {
     <p class="visually-hidden" role="status">Loading…</p>
-    <app-skeleton height="4rem" />
+    <!-- The same shape as the count and a few users -->
+    <div class="count-skeleton"><app-skeleton width="5rem" height="1.5rem" /></div>
+    <div class="user-skeletons">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <app-skeleton height="5.75rem" />
+      }
+    </div>
   }
 }

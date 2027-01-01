@@ -49,3 +49,13 @@ li p {
   margin-top: 1rem;
   border-bottom: none;
 }
+
+/* The same space as the count and the list */
+.count-skeleton {
+  margin: 1rem 0;
+}
+
+.user-skeletons {
+  display: grid;
+  gap: 0.5rem;
+}
