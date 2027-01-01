@@ -12,7 +12,7 @@
     @if (loadingUser()) {
       <app-skeleton width="6rem" />
     } @else {
-      <span>{{ user.name }}</span>
+      <span class="fade-in">{{ user.name }}</span>
     }
     <a routerLink="/account/password">Change password</a>
     <button type="button" (click)="handleLogout()">Log out</button>
