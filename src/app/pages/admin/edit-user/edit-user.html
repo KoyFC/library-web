@@ -6,37 +6,39 @@
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>Only admins can see this</p>
 } @else if (userRequest.hasValue()) {
-  <form novalidate (submit)="handleSubmit($event)">
-    <app-text-input label="Name" [formField]="userForm.name" />
-    <app-text-input label="Email" type="email" [formField]="userForm.email" />
-    <button type="submit" [disabled]="userForm().submitting() || changingRole() || !hasChanges()">
-      {{ userForm().submitting() ? 'Saving…' : 'Save changes' }}
-    </button>
-  </form>
-  @if (isOwnAccount()) {
-    <a routerLink="/account/password">Change password</a>
-  }
+  <div class="fade-in">
+    <form novalidate (submit)="handleSubmit($event)">
+      <app-text-input label="Name" [formField]="userForm.name" />
+      <app-text-input label="Email" type="email" [formField]="userForm.email" />
+      <button type="submit" [disabled]="userForm().submitting() || changingRole() || !hasChanges()">
+        {{ userForm().submitting() ? 'Saving…' : 'Save changes' }}
+      </button>
+    </form>
+    @if (isOwnAccount()) {
+      <a routerLink="/account/password">Change password</a>
+    }
 
-  <!-- Outside the other form: a form cannot be inside another one -->
-  @let user = userRequest.value();
-  <h2>Role</h2>
-  <p>{{ role() === 'admin' ? 'Admin' : 'Member' }}</p>
-  @if (isOwnAccount()) {
-    <p>You can't change your own role</p>
-  } @else if (roleFormOpen()) {
-    <app-role-form
-      [name]="user.name"
-      [email]="user.email"
-      [role]="role()"
-      [disabled]="changingRole() || userForm().submitting()"
-      (confirmed)="changeRole()"
-      (closed)="roleFormOpen.set(false)"
-    />
-  } @else {
-    <button type="button" (click)="roleFormOpen.set(true)">
-      {{ role() === 'admin' ? 'Remove admin…' : 'Make admin…' }}
-    </button>
-  }
+    <!-- Outside the other form: a form cannot be inside another one -->
+    @let user = userRequest.value();
+    <h2>Role</h2>
+    <p>{{ role() === 'admin' ? 'Admin' : 'Member' }}</p>
+    @if (isOwnAccount()) {
+      <p>You can't change your own role</p>
+    } @else if (roleFormOpen()) {
+      <app-role-form
+        [name]="user.name"
+        [email]="user.email"
+        [role]="role()"
+        [disabled]="changingRole() || userForm().submitting()"
+        (confirmed)="changeRole()"
+        (closed)="roleFormOpen.set(false)"
+      />
+    } @else {
+      <button type="button" (click)="roleFormOpen.set(true)">
+        {{ role() === 'admin' ? 'Remove admin…' : 'Make admin…' }}
+      </button>
+    }
+  </div>
 } @else if (notFound()) {
   <p>This user does not exist</p>
 } @else if (userRequest.error()) {

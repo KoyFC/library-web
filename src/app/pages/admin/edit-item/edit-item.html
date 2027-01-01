@@ -6,12 +6,14 @@
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>Only admins can see this</p>
 } @else if (loadedItem(); as item) {
-  <app-item-form
-    submitLabel="Save changes"
-    [item]="item"
-    [disabled]="itemRequest.isLoading()"
-    [save]="saveItem"
-  />
+  <div class="fade-in">
+    <app-item-form
+      submitLabel="Save changes"
+      [item]="item"
+      [disabled]="itemRequest.isLoading()"
+      [save]="saveItem"
+    />
+  </div>
 } @else if (notFound()) {
   <p>This item does not exist</p>
 } @else if (itemRequest.error()) {
