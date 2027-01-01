@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { SelectInput } from '#app/components/forms/select-input/select-input';
 import { TextInput } from '#app/components/forms/text-input/text-input';
 import { Skeleton } from '#app/components/shared/skeleton/skeleton';
@@ -22,7 +23,7 @@ const ROLE_LABELS: Record<UserRole, string> = { member: 'Member', admin: 'Admin'
 type UserListFilters = { search: string; role: string };
 
 @Component({
-  imports: [DatePipe, FormField, SelectInput, Skeleton, TextInput],
+  imports: [DatePipe, FormField, RouterLink, SelectInput, Skeleton, TextInput],
   selector: 'app-manage-users',
   styleUrl: './manage-users.css',
   templateUrl: './manage-users.html'

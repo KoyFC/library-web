@@ -4,6 +4,7 @@
   <!-- Logged out in another tab, where the guard does not run again -->
   <p>Only admins can see this</p>
 } @else {
+  <a routerLink="/admin/users/new">New user</a>
   <form class="filters" role="search" (submit)="search($event)">
     <app-text-input label="Name or email" type="search" [formField]="filtersForm.search" />
     <app-select-input label="Role" [options]="roleOptions" [formField]="filtersForm.role" />
