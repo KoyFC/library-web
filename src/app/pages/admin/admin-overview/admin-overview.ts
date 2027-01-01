@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Skeleton } from '#app/components/shared/skeleton/skeleton';
@@ -16,7 +17,7 @@ type Overview = {
 };
 
 @Component({
-  imports: [RouterLink, Skeleton],
+  imports: [NgTemplateOutlet, RouterLink, Skeleton],
   selector: 'app-admin-overview',
   styleUrl: './admin-overview.css',
   templateUrl: './admin-overview.html'

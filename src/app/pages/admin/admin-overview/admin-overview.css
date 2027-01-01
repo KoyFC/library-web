@@ -1,3 +1,5 @@
+/* Inside the line, where the number will be */
 app-skeleton {
-  margin-bottom: 1rem;
+  display: inline-block;
+  vertical-align: middle;
 }
