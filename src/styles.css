@@ -1,3 +1,8 @@
+/* Of the top menu in one line. The admin menu stays right under it */
+:root {
+  --header-height: 4.375rem;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
