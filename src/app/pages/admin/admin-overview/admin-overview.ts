@@ -13,6 +13,7 @@ type Overview = {
   waitingLoans: number;
   overdueLoans: number;
   totalItems: number;
+  visibleItems: number;
   totalUsers: number;
 };
 
@@ -35,9 +36,10 @@ export class AdminOverview {
   private async loadOverview(abortSignal: AbortSignal): Promise<Overview> {
     // Only the totals are needed, so one row is enough
     const query = { limit: 1 };
-    const [loans, itemPage, userPage] = await Promise.all([
+    const [loans, itemPage, visibleItemPage, userPage] = await Promise.all([
       this.findAllLoansUseCase.execute(abortSignal),
       this.findAllItemsUseCase.execute({ query, abortSignal }),
+      this.findAllItemsUseCase.execute({ query: { ...query, hidden: false }, abortSignal }),
       this.findAllUsersUseCase.execute({ query, abortSignal })
     ]);
     const loanGroups = groupLoans(loans);
@@ -48,6 +50,7 @@ export class AdminOverview {
       // Also the disputed and reported ones, like the Overdue filter in Manage loans
       overdueLoans: loans.filter((loan) => loan.overdue).length,
       totalItems: itemPage.total,
+      visibleItems: visibleItemPage.total,
       totalUsers: userPage.total
     };
   }

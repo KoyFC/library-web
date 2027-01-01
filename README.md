@@ -72,7 +72,7 @@ A page has a route. A component is used with its tag inside a template. A layout
 
 - The role is checked again every time you change page inside the panel (`canActivateChild` in `admin.routes.ts`)
 - The overview counts reservations to hand over, returns and disputes, and overdue loans, like the "Show" filter of Manage loans. An overdue loan with a reported return or a dispute is in both counts. It loads every loan to count them
-- It also shows how many items, with hidden ones, and users there are
+- It also shows how many items there are, in total and visible, and how many users
 - If one of its requests fails, the whole overview offers to try again
 
 ## Manage items

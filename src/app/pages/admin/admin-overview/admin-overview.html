@@ -32,8 +32,10 @@
 
   <h2>Items</h2>
   <p>
-    Total, with hidden ones:
+    Total:
     <ng-container *ngTemplateOutlet="count; context: { $implicit: overview?.totalItems }" />
+    (<ng-container *ngTemplateOutlet="count; context: { $implicit: overview?.visibleItems }" />
+    visible)
   </p>
   <a routerLink="/admin/items">Manage items</a>
 
