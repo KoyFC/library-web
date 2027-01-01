@@ -1,0 +1,16 @@
+<nav aria-label="Admin">
+  <!-- Every admin address starts with /admin, so this one has to match exactly -->
+  <a
+    routerLink="/admin"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+    >Overview</a
+  >
+  <a routerLink="/admin/items" routerLinkActive="active" ariaCurrentWhenActive="page">Items</a>
+  <a routerLink="/admin/loans" routerLinkActive="active" ariaCurrentWhenActive="page">Loans</a>
+  <a routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page">Users</a>
+</nav>
+<div>
+  <router-outlet />
+</div>
