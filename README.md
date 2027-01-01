@@ -30,8 +30,8 @@ To use a local API, set `apiUrl` to `http://localhost:3000` and add `http://loca
 
 A page has a route. A component is used with its tag inside a template
 
-- `pages/`: `admin`, `auth`, `catalog`, `home` and `loans`
-- `components/`: `forms`, `items`, `loans`, `layout` and `shared`
+- `pages/`: `account`, `admin`, `auth`, `catalog`, `home` and `loans`
+- `components/`: `forms`, `items`, `loans`, `layout`, `shared` and `users`
 - `routes/admin.routes.ts`: every `/admin` route
 
 ## Import aliases
@@ -47,6 +47,8 @@ A page has a route. A component is used with its tag inside a template
 - "My loans", to see what you have, cancel a reservation and report a return
 - "Manage loans" for admins: hand over, reject, confirm returns, settle disputes and mark items as lost, with filters
 - "Manage items" for admins: create, edit, hide, restore and delete items
+- "Manage users" for admins: search, create and edit users, and give or remove the admin role
+- Change your own password
 - After logging in, the page you were trying to open
 - Show API errors and successful log ins and sign ups in toasts, and reuse the same `TextInput` in every form
 
@@ -79,6 +81,20 @@ Lost copies are already taken off the total, and the total can't be lower than t
 ### Deleting permanently
 
 Only for hidden items, after writing the title. With copies out, the panel warns that reservations will be rejected, and only then sends `force`. The loans keep the title, with no link
+
+## Manage users
+
+`/admin/users` is only for admins. 24 users per page, filtered by the API
+
+- The search and the page are not in the URL: names and emails would stay in the browser history
+- New users are members. The password is written twice, because it is never shown
+- "Edit" only sends the fields that changed, so an old page does not undo what another admin did
+- Giving or removing the admin role asks to write the email. You can't change your own role
+- An admin can't change the password of another user. Users can't be deleted
+
+## Change password
+
+`/account/password`, for any logged-in user. It asks for the current password, keeps you logged in and goes to the catalog. Your other devices are logged out, which can take up to 15 minutes
 
 ## Item page
 
@@ -121,8 +137,7 @@ A visitor who opens a page that needs a session goes to the login, which remembe
 
 ## Next steps
 
-1. **Admin**: list, create and edit users
-2. **Admin**: a separate admin panel
-3. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
+1. **Admin**: a separate admin panel
+2. **Deployment**: choose a host, serve `index.html` for every route and add the web URL to `CORS_ORIGINS`
 
-Missing in the API: deleting users, editing your own profile, and paginated lists for users and loans
+Missing in the API: deleting users, recovering a forgotten password, editing your own name and email as a member, and a paginated list of loans
