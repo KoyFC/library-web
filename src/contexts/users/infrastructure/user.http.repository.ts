@@ -4,6 +4,7 @@ import { environment } from '#environment';
 import { sendRequest } from '#contexts/shared/infrastructure/send-request';
 import { toQueryParams } from '#contexts/shared/infrastructure/to-query-params';
 import { CreateUserDTO } from '#contexts/users/domain/dtos/create-user.dto';
+import { PasswordChangeDTO } from '#contexts/users/domain/dtos/password-change.dto';
 import { PublicUserDTO } from '#contexts/users/domain/dtos/public-user.dto';
 import { UserPageDTO } from '#contexts/users/domain/dtos/user-page.dto';
 import { UserChanges } from '#contexts/users/domain/entities/user-changes.entity';
@@ -43,5 +44,10 @@ export class UserHttpRepository extends UserRepository {
   override updateUser(id: string, changes: UserChanges): Promise<PublicUserDTO> {
     const url = `${this.url}/${encodeURIComponent(id)}`;
     return sendRequest(this.http.patch<PublicUserDTO>(url, changes, { timeout: 20_000 }));
+  }
+
+  override changePassword(passwordChange: PasswordChangeDTO): Promise<void> {
+    const url = `${this.url}/me/password`;
+    return sendRequest(this.http.post<void>(url, passwordChange, { timeout: 20_000 }));
   }
 }
