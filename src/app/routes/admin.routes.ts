@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { AdminLayout } from '#app/components/layout/admin-layout/admin-layout';
 import { adminGuard } from '#app/guards/admin-guard';
 import { AddUser } from '#app/pages/admin/add-user/add-user';
 import { AdminOverview } from '#app/pages/admin/admin-overview/admin-overview';
@@ -10,12 +11,20 @@ import { ManageLoans } from '#app/pages/admin/manage-loans/manage-loans';
 import { ManageUsers } from '#app/pages/admin/manage-users/manage-users';
 
 export const adminRoutes: Routes = [
-  { path: 'admin', pathMatch: 'full', canActivate: [adminGuard], component: AdminOverview },
-  { path: 'admin/items', canActivate: [adminGuard], component: ManageItems },
-  { path: 'admin/items/new', canActivate: [adminGuard], component: CreateItem },
-  { path: 'admin/items/:id/edit', canActivate: [adminGuard], component: EditItem },
-  { path: 'admin/loans', canActivate: [adminGuard], component: ManageLoans },
-  { path: 'admin/users', canActivate: [adminGuard], component: ManageUsers },
-  { path: 'admin/users/new', canActivate: [adminGuard], component: AddUser },
-  { path: 'admin/users/:id/edit', canActivate: [adminGuard], component: EditUser }
+  {
+    path: 'admin',
+    component: AdminLayout,
+    // Runs on every page change inside the panel, not only when entering it
+    canActivateChild: [adminGuard],
+    children: [
+      { path: '', pathMatch: 'full', component: AdminOverview },
+      { path: 'items', component: ManageItems },
+      { path: 'items/new', component: CreateItem },
+      { path: 'items/:id/edit', component: EditItem },
+      { path: 'loans', component: ManageLoans },
+      { path: 'users', component: ManageUsers },
+      { path: 'users/new', component: AddUser },
+      { path: 'users/:id/edit', component: EditUser }
+    ]
+  }
 ];
