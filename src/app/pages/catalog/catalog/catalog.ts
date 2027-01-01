@@ -70,7 +70,7 @@ export class Catalog {
   });
 
   // A new query cancels the current request and starts another one
-  private readonly catalogRequest = resource({
+  protected readonly catalogRequest = resource({
     params: () => this.urlQuery(),
     loader: async ({ params: query, abortSignal }): Promise<LoadedCatalog> => {
       const itemPage = await this.findCatalogItemsUseCase.execute({
@@ -82,7 +82,6 @@ export class Catalog {
       return catalog;
     }
   });
-  protected readonly loading = this.catalogRequest.isLoading;
 
   // Keeps the last page while loading, and also if reloading that same page fails
   private readonly shownCatalog = linkedSignal<
@@ -160,16 +159,12 @@ export class Catalog {
     });
   }
 
-  protected reload(): void {
-    this.catalogRequest.reload();
-  }
-
   // Availability may have changed while the tab was in the background
   protected reloadWhenVisible(): void {
     if (document.visibilityState !== 'visible' || !this.session.isAuthenticated()) return;
     // The other saved answers are old too
     this.cache.clear();
-    this.reload();
+    this.catalogRequest.reload();
   }
 
   protected goToPage(page: number): void {

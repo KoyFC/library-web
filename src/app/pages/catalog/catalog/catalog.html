@@ -70,7 +70,7 @@
   } @else {
     <p>There are no items yet</p>
   }
-} @else if (loading()) {
+} @else if (catalogRequest.isLoading()) {
   <p class="visually-hidden" role="status">Loading…</p>
   <div class="count"><app-skeleton width="5rem" height="1.5rem" /></div>
   <ul class="cards" aria-hidden="true">
@@ -80,5 +80,5 @@
   </ul>
 } @else {
   <p>Could not load the catalog</p>
-  <button type="button" (click)="reload()">Try again</button>
+  <button type="button" (click)="catalogRequest.reload()">Try again</button>
 }
