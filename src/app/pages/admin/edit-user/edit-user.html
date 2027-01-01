@@ -1,0 +1,24 @@
+<a routerLink="/admin/users">Back to Manage users</a>
+
+<h1>Edit user</h1>
+
+@if (!session.isAdmin()) {
+  <!-- Logged out in another tab, where the guard does not run again -->
+  <p>Only admins can see this</p>
+} @else if (userRequest.hasValue()) {
+  <form novalidate (submit)="handleSubmit($event)">
+    <app-text-input label="Name" [formField]="userForm.name" />
+    <app-text-input label="Email" type="email" [formField]="userForm.email" />
+    <button type="submit" [disabled]="userForm().submitting() || !hasChanges()">
+      {{ userForm().submitting() ? 'Saving…' : 'Save changes' }}
+    </button>
+  </form>
+} @else if (notFound()) {
+  <p>This user does not exist</p>
+} @else if (userRequest.error()) {
+  <p>Could not load the user</p>
+  <button type="button" (click)="userRequest.reload()">Try again</button>
+} @else {
+  <p class="visually-hidden" role="status">Loading…</p>
+  <app-skeleton height="12rem" />
+}
