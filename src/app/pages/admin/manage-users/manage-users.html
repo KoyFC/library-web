@@ -23,6 +23,7 @@
               <p>{{ user.email }}</p>
               <p>{{ roleLabels[user.role] }} · joined {{ user.createdAt | date: 'mediumDate' }}</p>
             </div>
+            <a [routerLink]="['/admin/users', user.id, 'edit']">Edit</a>
           </li>
         }
       </ul>
