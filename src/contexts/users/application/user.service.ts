@@ -1,7 +1,9 @@
 import { inject, Service } from '@angular/core';
+import { CreateUser } from '#contexts/users/domain/entities/create-user.entity';
 import { User } from '#contexts/users/domain/entities/user.entity';
 import { UserPage } from '#contexts/users/domain/entities/user-page.entity';
 import { UserQuery } from '#contexts/users/domain/entities/user-query.entity';
+import { CreateUserMapper } from '#contexts/users/domain/mappers/create-user.mapper';
 import { PublicUserMapper } from '#contexts/users/domain/mappers/public-user.mapper';
 import { UserRepository } from '#contexts/users/infrastructure/user.repository.contract';
 
@@ -9,6 +11,7 @@ import { UserRepository } from '#contexts/users/infrastructure/user.repository.c
 export class UserService {
   private readonly repository = inject(UserRepository);
   private readonly mapper = new PublicUserMapper();
+  private readonly createUserMapper = new CreateUserMapper();
 
   async getCurrentUser(): Promise<User> {
     return this.mapper.toEntity(await this.repository.getCurrentUser());
@@ -17,5 +20,10 @@ export class UserService {
   async findUserPage(query: UserQuery, abortSignal?: AbortSignal): Promise<UserPage> {
     const { users, total } = await this.repository.findUserPage(query, abortSignal);
     return { users: users.map((dto) => this.mapper.toEntity(dto)), total };
+  }
+
+  async createUser(newUser: CreateUser): Promise<User> {
+    const dto = this.createUserMapper.toDTO(newUser);
+    return this.mapper.toEntity(await this.repository.createUser(dto));
   }
 }

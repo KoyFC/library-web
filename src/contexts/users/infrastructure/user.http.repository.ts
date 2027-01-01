@@ -3,6 +3,7 @@ import { inject, Service } from '@angular/core';
 import { environment } from '#environment';
 import { sendRequest } from '#contexts/shared/infrastructure/send-request';
 import { toQueryParams } from '#contexts/shared/infrastructure/to-query-params';
+import { CreateUserDTO } from '#contexts/users/domain/dtos/create-user.dto';
 import { PublicUserDTO } from '#contexts/users/domain/dtos/public-user.dto';
 import { UserPageDTO } from '#contexts/users/domain/dtos/user-page.dto';
 import { UserQuery } from '#contexts/users/domain/entities/user-query.entity';
@@ -26,5 +27,10 @@ export class UserHttpRepository extends UserRepository {
       }),
       abortSignal
     );
+  }
+
+  // Cancelling a POST does not undo it so no abortSignal
+  override createUser(newUser: CreateUserDTO): Promise<PublicUserDTO> {
+    return sendRequest(this.http.post<PublicUserDTO>(this.url, newUser, { timeout: 20_000 }));
   }
 }
