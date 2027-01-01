@@ -5,7 +5,14 @@
   gap: 2rem;
 }
 
+/* It does not move while the page scrolls. 1rem is the padding of main */
 nav {
+  position: sticky;
+  top: calc(var(--header-height) + 1rem);
+  align-self: start;
+  box-sizing: border-box;
+  height: calc(100vh - var(--header-height) - 2rem);
+  overflow-y: auto;
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: flex-start;
@@ -25,6 +32,8 @@ nav {
   }
 
   nav {
+    position: static;
+    height: auto;
     flex-flow: row wrap;
     border-right: none;
     border-bottom: 1px solid #ddd;
