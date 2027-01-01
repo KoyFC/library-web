@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '#environment';
 import { sendRequest } from '#contexts/shared/infrastructure/send-request';
+import { toQueryParams } from '#contexts/shared/infrastructure/to-query-params';
 import { ItemDTO } from '#contexts/items/domain/dtos/item.dto';
 import { ItemPageDTO } from '#contexts/items/domain/dtos/item-page.dto';
 import { ItemUpdateDTO, NewItemDTO } from '#contexts/items/domain/dtos/new-item.dto';
@@ -56,12 +57,4 @@ export class ItemHttpRepository extends ItemRepository {
     const url = `${this.url}/${encodeURIComponent(id)}/restore`;
     return sendRequest(this.http.post<ItemDTO>(url, null, { timeout: 20_000 }));
   }
-}
-
-function toQueryParams(query: ItemQuery): Record<string, string> {
-  const params: Record<string, string> = {};
-  for (const [name, value] of Object.entries(query)) {
-    if (value !== undefined) params[name] = String(value);
-  }
-  return params;
 }
